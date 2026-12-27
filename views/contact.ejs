@@ -12,11 +12,11 @@
     <strong><%= t('contact.open') %> ↗</strong>
     <p><%= t('contact.whatsappD') %></p>
   </a>
-  <a class="ccard reveal" style="--d:.08s" href="mailto:<%= config.brand.email %>">
+  <!--email_off--><a class="ccard reveal" style="--d:.08s" href="mailto:<%= config.brand.email %>">
     <span class="kick"><%= t('contact.email') %></span>
     <strong><%= config.brand.email %></strong>
     <p><%= t('contact.lede') %></p>
-  </a>
+  </a><!--/email_off-->
   <a class="ccard reveal" style="--d:.16s" href="https://instagram.com/<%= config.brand.instagram %>" target="_blank" rel="noopener">
     <span class="kick"><%= t('contact.instagram') %></span>
     <strong>@<%= config.brand.instagram %></strong>

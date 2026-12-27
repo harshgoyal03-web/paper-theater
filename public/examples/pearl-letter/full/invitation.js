@@ -37,6 +37,8 @@ function opening() {
     root.classList.add('is-opened');
     cover.inert = true;
     skip.disabled = true;
+    skip.hidden = true;
+    if (showStill) cover.hidden = true;
     rest.forEach(section => section.inert = false);
   };
   const start = () => {
