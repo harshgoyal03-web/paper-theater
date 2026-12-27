@@ -19,7 +19,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const app = express();
 
 app.disable('x-powered-by');
-app.set('trust proxy', 1);
+app.set('trust proxy', 2);
 app.set('view engine', 'ejs');
 app.set('views', path.join(__dirname, 'views'));
 
@@ -44,11 +44,15 @@ app.use((req,res,next)=>{
 });
 if (staging) mountPreview(app);
 
-// Keep the canonical www redirect for the current domain.
+// Redirect www and the direct Heroku hostname to the canonical Cloudflare-fronted domain.
+const canonicalAliases = new Set([
+  'www.papertheater.studio',
+  'papertheater-studio-a58b8a36f621.herokuapp.com',
+]);
 if (config.publicUrl === 'https://papertheater.studio') {
   app.use((req, res, next) => {
     if ((req.method === 'GET' || req.method === 'HEAD') &&
-        req.hostname?.toLowerCase() === 'www.papertheater.studio' && req.originalUrl.startsWith('/') &&
+        canonicalAliases.has(req.hostname?.toLowerCase()) && req.originalUrl.startsWith('/') &&
         req.path !== '/health' && !req.path.startsWith('/api/') &&
         !req.path.startsWith('/.well-known/')) {
       return res.redirect(308, config.publicUrl + req.originalUrl);
