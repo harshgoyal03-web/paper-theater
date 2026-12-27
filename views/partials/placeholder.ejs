@@ -1,0 +1,9 @@
+<%# Empty media placeholder — reserved space for your own photo / video asset. %>
+<span class="ph" role="img" aria-label="<%= typeof label !== 'undefined' ? label : '' %>">
+  <span class="ph-corners"></span>
+  <span class="ph-in">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1" d="M3.5 5.5h17v13h-17z M3.5 15.5l5-5 4 4 3-3 5 5"/><circle cx="16" cy="9" r="1.4" fill="none" stroke="currentColor" stroke-width="1"/></svg>
+    <% if (typeof label !== 'undefined' && label) { %><span class="ph-label"><%= label %></span><% } %>
+    <span class="ph-ratio"><%= typeof ratio !== 'undefined' ? ratio : '' %></span>
+  </span>
+</span>

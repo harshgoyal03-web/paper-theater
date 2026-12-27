@@ -1,0 +1,308 @@
+<%- include('partials/top', { title: t('manage.title'), extraCss: '/css/manage.css' }) %>
+
+<div class="mng-wrap">
+  <% if (!o) { %>
+    <div class="mng-card" style="text-align:center;padding:56px 24px">
+      <h1><%= t('manage.notFound') %></h1>
+      <div style="margin-top:16px">
+        <a class="btn btn-red" href="<%= wa('general') %>" target="_blank" rel="noopener"><%= t('manage.help') %> ↗</a>
+      </div>
+    </div>
+  <% } else if (!['paid', 'in_progress', 'delivered'].includes(o.status)) { %>
+    <div class="mng-card" style="text-align:center;padding:56px 24px">
+      <span class="kick"><%= o.code %></span>
+      <h1 style="margin-top:8px"><%= t('manage.title') %></h1>
+      <p style="color:var(--ash);max-width:48ch;margin:8px auto 20px"><%= t('manage.notPaid') %></p>
+      <div>
+        <a class="btn btn-red" href="<%= wa('help', { code: o.code }) %>" target="_blank" rel="noopener"><%= t('manage.help') %> ↗</a>
+      </div>
+    </div>
+  <% } else {
+    const det = o.details || {};
+    const q = det.questionnaire || {};
+    const prog = Array.isArray(det.programme) && det.programme.length ? det.programme : [{ title: '', time: '', details: '' }];
+    const isWedding = (d ? d.occ : det.occ) !== 'birthday';
+  %>
+    <div id="manageApp" data-code="<%= o.code %>" data-key="<%= key %>" data-rsvp="<%= o.rsvp ? '1' : '0' %>"
+      data-draft-label="<%= t('manage.draft') %>" data-pub-label="<%= t('manage.published') %>"
+      data-publish-btn="<%= t('manage.publish') %>" data-unpublish-btn="<%= t('manage.unpublish') %>"
+      data-saved-label="<%= t('manage.savedAt') %>">
+
+      <header class="mng-top">
+        <div class="mng-head">
+          <div>
+            <span class="kick"><%= o.code %> · <%= d ? d.name : t('order.customTitle') %> · <%= t('packages.' + o.package + '.name') %></span>
+            <h1><%= t('manage.title') %></h1>
+            <p style="color:var(--ash);margin-top:4px"><%= t('manage.lede') %></p>
+          </div>
+          <div class="mng-badges">
+            <% if (o.package !== 'opening') { %>
+              <span class="mng-badge <%= o.published ? 'live' : 'draft' %>" id="pubBadge"><%= o.published ? t('manage.published') : t('manage.draft') %></span>
+              <button type="button" class="btn <%= o.published ? 'btn-ghost' : 'btn-red' %>" id="pubToggleBtn" data-published="<%= o.published ? '1' : '0' %>" style="padding:9px 18px;font-size:.74rem">
+                <%= o.published ? t('manage.unpublish') : t('manage.publish') %>
+              </button>
+            <% } %>
+          </div>
+        </div>
+
+        <div style="font-size:.85rem;color:var(--silver)">
+          ✦ <%= o.opening_ready ? t('manage.openingReady') : t('manage.openingPending') %>
+        </div>
+
+        <% if (o.package === 'opening') { %>
+          <div class="soon-banner" style="margin:0"><%= t('manage.openingOnly') %></div>
+        <% } else { %>
+          <div class="mng-share">
+            <div>
+              <span class="kick" style="display:block;font-size:.62rem;margin-bottom:4px"><%= t('manage.guestLink') %></span>
+              <span class="mng-url"><%= guestUrl %></span>
+            </div>
+            <div class="mng-share-btns">
+              <button type="button" class="btn btn-ghost" style="padding:9px 14px;font-size:.72rem" data-copy="<%= guestUrl %>" data-copied-label="<%= t('common.copied') %>"><%= t('common.copy') %></button>
+              <a class="btn btn-ghost" style="padding:9px 14px;font-size:.72rem" href="/i/<%= o.code %>/?k=<%= encodeURIComponent(key) %>" target="_blank" rel="noopener"><%= t('manage.preview') %> ↗</a>
+              <a class="btn btn-red" style="padding:9px 14px;font-size:.72rem" href="https://wa.me/?text=<%= encodeURIComponent(t('wa.share', { url: guestUrl })) %>" target="_blank" rel="noopener"><%= t('manage.shareWa') %> ↗</a>
+            </div>
+          </div>
+        <% } %>
+      </header>
+
+      <% if (o.package !== 'opening') { %>
+      <div class="mng-tabs" role="tablist">
+        <button type="button" class="mng-tab on" data-mng-tab="details"><%= t('manage.tabs')[0] %></button>
+      <% if (o.rsvp) { %>
+        <button type="button" class="mng-tab" data-mng-tab="replies"><%= t('manage.tabs')[1] %></button>
+      <% } %>
+      </div>
+
+      <!-- TAB 1: Event details -->
+      <form id="detailsForm" data-mng-pane="details" style="display:grid;gap:20px">
+        <section class="mng-card">
+          <h2><%= t('manage.event') %></h2>
+          <p class="desc"><%= t('manage.eventD') %></p>
+          <div class="form-grid">
+            <div class="field">
+              <label><%= isWedding ? t('order.bride') : t('order.celebrant') %> *</label>
+              <input type="text" name="nameA" class="input" value="<%= o.name_a %>" required>
+            </div>
+            <% if (isWedding) { %>
+            <div class="field">
+              <label><%= t('order.groom') %></label>
+              <input type="text" name="nameB" class="input" value="<%= o.name_b %>">
+            </div>
+            <% } else { %>
+            <div class="field">
+              <label><%= t('order.age') %></label>
+              <input type="number" name="age" class="input" value="<%= o.age %>">
+            </div>
+            <% } %>
+            <div class="field">
+              <label><%= t('order.date') %></label>
+              <input type="date" name="date" class="input" value="<%= o.event_date %>">
+            </div>
+            <div class="field">
+              <label><%= t('manage.time') %></label>
+              <input type="time" name="time" class="input" value="<%= det.time || '' %>">
+            </div>
+            <div class="field">
+              <label><%= t('manage.endDate') %></label>
+              <input type="date" name="endDate" class="input" value="<%= det.endDate || '' %>">
+            </div>
+            <div class="field">
+              <label><%= t('manage.endTime') %></label>
+              <input type="time" name="endTime" class="input" value="<%= det.endTime || '' %>">
+            </div>
+          </div>
+        </section>
+
+        <section class="mng-card">
+          <h2><%= t('manage.venue') %></h2>
+          <div class="form-grid">
+            <div class="field">
+              <label><%= t('manage.venueName') %></label>
+              <input type="text" name="venueName" class="input" value="<%= det.venueName || '' %>">
+            </div>
+            <div class="field">
+              <label><%= t('manage.venueAddress') %></label>
+              <input type="text" name="venueAddress" class="input" value="<%= det.venueAddress || '' %>">
+            </div>
+            <div class="field full">
+              <label><%= t('manage.mapLink') %></label>
+              <input type="url" name="mapLink" class="input" placeholder="https://maps.google.com/…" value="<%= det.mapLink || '' %>">
+              <span class="hint"><%= t('manage.mapHint') %></span>
+            </div>
+          </div>
+        </section>
+
+        <section class="mng-card">
+          <h2><%= t('manage.message') %></h2>
+          <p class="desc"><%= t('manage.messageD') %></p>
+          <textarea name="message" class="input" rows="3"><%= det.message || '' %></textarea>
+        </section>
+
+        <section class="mng-card">
+          <h2><%= t('manage.programme') %></h2>
+          <div class="moment-list" id="momentList"
+            data-ph-title="<%= t('manage.momentTitle') %>"
+            data-ph-time="<%= t('manage.momentTime') %>"
+            data-ph-details="<%= t('manage.momentDetails') %>">
+            <% prog.forEach((m) => { %>
+              <div class="moment-row">
+                <input type="text" class="input" data-m-title placeholder="<%= t('manage.momentTitle') %>" value="<%= m.title || '' %>">
+                <input type="text" class="input" data-m-time placeholder="17:00" value="<%= m.time || '' %>">
+                <input type="text" class="input" data-m-details placeholder="<%= t('manage.momentDetails') %>" value="<%= m.details || '' %>">
+              </div>
+            <% }) %>
+          </div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap">
+            <button type="button" class="btn btn-ghost" id="addMomentBtn" style="padding:9px 16px;font-size:.74rem"><%= t('manage.addMoment') %></button>
+            <button type="button" class="btn btn-ghost" id="remMomentBtn" style="padding:9px 16px;font-size:.74rem"><%= t('manage.removeMoment') %></button>
+          </div>
+        </section>
+
+        <section class="mng-card">
+          <h2><%= t('manage.guestInfo') %></h2>
+          <p class="desc"><%= t('manage.guestInfoD') %></p>
+          <div class="form-grid">
+            <div class="field">
+              <label><%= t('invite.dress') %></label>
+              <input type="text" name="dress" class="input" value="<%= det.dress || '' %>">
+            </div>
+            <div class="field">
+              <label><%= t('invite.gifts') %></label>
+              <input type="text" name="gifts" class="input" value="<%= det.gifts || '' %>">
+            </div>
+            <div class="field">
+              <label><%= t('invite.children') %></label>
+              <input type="text" name="children" class="input" value="<%= det.children || '' %>">
+            </div>
+            <div class="field">
+              <label><%= t('invite.photos') %></label>
+              <input type="text" name="photos" class="input" value="<%= det.photos || '' %>">
+            </div>
+            <div class="field">
+              <label><%= t('manage.contactName') %></label>
+              <input type="text" name="contactName" class="input" value="<%= det.contactName || '' %>">
+            </div>
+            <div class="field">
+              <label><%= t('manage.contactPhone') %></label>
+              <input type="text" name="contactPhone" class="input" value="<%= det.contactPhone || '' %>">
+            </div>
+            <div class="field full">
+              <label><%= t('manage.faqLines') %></label>
+              <textarea name="faq" class="input" rows="4" placeholder="Is parking available? | Yes, valet parking at the gate."><%= det.faq || '' %></textarea>
+            </div>
+          </div>
+        </section>
+
+        <% if (o.rsvp) { %>
+        <section class="mng-card">
+          <h2><%= t('manage.questionnaire') %></h2>
+          <p class="desc"><%= t('manage.questionnaireD') %></p>
+          <div class="form-grid">
+            <div class="field">
+              <label><%= t('manage.replyBy') %></label>
+              <input type="date" name="qReplyBy" class="input" value="<%= q.replyBy || '' %>">
+            </div>
+            <div class="field">
+              <label><%= t('manage.allowCompanion') %></label>
+              <select name="qCompanion" class="input">
+                <option value="1" <%= q.companion !== false ? 'selected' : '' %>><%= t('common.yes') %></option>
+                <option value="0" <%= q.companion === false ? 'selected' : '' %>><%= t('common.no') %></option>
+              </select>
+            </div>
+            <div class="field">
+              <label><%= t('manage.allowChildren') %></label>
+              <select name="qChildren" class="input">
+                <option value="0" <%= !q.children ? 'selected' : '' %>><%= t('common.no') %></option>
+                <option value="1" <%= q.children ? 'selected' : '' %>><%= t('common.yes') %></option>
+              </select>
+            </div>
+            <div class="field">
+              <label><%= t('manage.askAccommodation') %></label>
+              <select name="qAccommodation" class="input">
+                <option value="0" <%= !q.accommodation ? 'selected' : '' %>><%= t('common.no') %></option>
+                <option value="1" <%= q.accommodation ? 'selected' : '' %>><%= t('common.yes') %></option>
+              </select>
+            </div>
+            <div class="field">
+              <label><%= t('manage.askMeal') %></label>
+              <input type="text" name="qMeal" class="input" placeholder="Meat, Fish, Vegetarian" value="<%= q.meal || '' %>">
+            </div>
+            <div class="field">
+              <label><%= t('manage.askDrink') %></label>
+              <input type="text" name="qDrink" class="input" placeholder="Wine, Cocktail, Non-alcoholic" value="<%= q.drink || '' %>">
+            </div>
+            <div class="field full">
+              <label><input type="checkbox" name="qTravel" value="1" <%= q.travel ? 'checked' : '' %>> <%= t('manage.askTravel') %></label>
+            </div>
+          </div>
+        </section>
+        <% } %>
+
+        <section class="mng-card">
+          <h2><%= t('manage.musicTitle') %></h2>
+          <p class="desc"><%= t('manage.musicD') %></p>
+          <div class="form-grid">
+            <div class="field">
+              <label><%= t('invite.music') %></label>
+              <select name="music" class="input">
+                <option value="template" <%= det.music !== 'none' && det.music !== 'custom' ? 'selected' : '' %>><%= t('manage.musicTemplate') %></option>
+                <option value="none" <%= det.music === 'none' ? 'selected' : '' %>><%= t('manage.musicNone') %></option>
+                <option value="custom" <%= det.music === 'custom' ? 'selected' : '' %>><%= t('manage.musicCustom') %></option>
+              </select>
+            </div>
+            <div class="field">
+              <label><%= t('manage.musicCustom') %> (HTTPS .mp3 / .m4a)</label>
+              <input type="url" name="musicUrl" class="input" placeholder="https://…" value="<%= det.musicUrl || '' %>">
+            </div>
+          </div>
+        </section>
+
+        <div class="mng-savebar">
+          <span id="saveStatus" style="font-size:.84rem;color:var(--ash)"></span>
+          <div style="display:flex;gap:10px">
+            <a class="btn btn-ghost" style="padding:11px 18px;font-size:.76rem" href="<%= wa('help', { code: o.code }) %>" target="_blank" rel="noopener"><%= t('manage.help') %> ↗</a>
+            <button type="submit" class="btn btn-red" style="padding:11px 22px;font-size:.78rem"><%= t('manage.saveAll') %></button>
+          </div>
+        </div>
+      </form>
+
+      <% if (o.rsvp) { %>
+      <section data-mng-pane="replies" hidden style="display:grid;gap:18px">
+          <div class="kpi-grid">
+            <div class="kpi"><strong id="kpiYes">0</strong><span><%= t('manage.attendingCount') %></span></div>
+            <div class="kpi"><strong id="kpiNo">0</strong><span><%= t('manage.declinedCount') %></span></div>
+            <div class="kpi"><strong id="kpiMaybe">0</strong><span><%= t('manage.maybeCount') %></span></div>
+            <div class="kpi"><strong id="kpiTotal">0</strong><span><%= t('manage.guestsTotal') %></span></div>
+          </div>
+
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
+            <button type="button" class="btn btn-ghost" id="refreshRsvpsBtn" style="padding:10px 18px;font-size:.74rem">↻ <%= t('manage.refresh') %></button>
+            <a class="btn btn-red" style="padding:10px 18px;font-size:.74rem" href="/api/manage/<%= o.code %>/rsvps.csv?k=<%= encodeURIComponent(key) %>">↓ <%= t('manage.csv') %></a>
+          </div>
+
+          <div id="rsvpEmpty" class="mng-card" hidden><p style="color:var(--ash)"><%= t('manage.repliesNone') %></p></div>
+
+          <div class="rsvp-table-wrap" id="rsvpTableWrap">
+            <table class="rsvp-table">
+              <thead>
+                <tr>
+                  <th><%= t('invite.name') %></th>
+                  <th><%= t('invite.attending') %></th>
+                  <th><%= t('invite.companion') %> / Kids</th>
+                  <th><%= t('invite.meal') %> / <%= t('invite.drink') %></th>
+                  <th><%= t('invite.note') %></th>
+                  <th>Date</th>
+                </tr>
+              </thead>
+              <tbody id="rsvpTbody"></tbody>
+            </table>
+          </div>
+      </section>
+      <% } %>
+      <% } %>
+    </div>
+  <% } %>
+</div>
+
+<%- include('partials/bottom', { extraJs: '/js/manage.js' }) %>

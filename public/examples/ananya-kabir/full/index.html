@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="en" class="is-intro">
+<head><meta name="robots" content="noindex">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ananya Sharma &amp; Kabir Mehta | शुभ विवाह · Jaipur 2027</title>
+<meta name="theme-color" content="#1a0207">
+<meta name="format-detection" content="telephone=no, date=no, address=no, email=no">
+<meta name="description" content="Sunday, 12 December 2027 · Rambagh Palace, Jaipur · Baraat at 5:30 pm">
+<link rel="canonical" href="https://papertheater.studio/examples/ananya-kabir/full/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://papertheater.studio/examples/ananya-kabir/full/">
+<meta property="og:title" content="Ananya Sharma &amp; Kabir Mehta | शुभ विवाह">
+<meta property="og:description" content="Sunday, 12 December 2027 · Rambagh Palace, Jaipur · Baraat at 5:30 pm">
+<meta property="og:site_name" content="Ananya &amp; Kabir · Jaipur">
+<meta property="og:locale" content="en_IN">
+<meta property="og:locale:alternate" content="hi_IN">
+<meta property="og:image" content="https://papertheater.studio/examples/shared/media/ananya-kabir.jpg">
+<meta property="og:image:secure_url" content="https://papertheater.studio/examples/shared/media/ananya-kabir.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="628">
+<meta property="og:image:alt" content="Ananya and Kabir in wedding attire in Jaipur">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Ananya Sharma &amp; Kabir Mehta | शुभ विवाह">
+<meta name="twitter:description" content="Sunday, 12 December 2027 · Rambagh Palace, Jaipur · Baraat at 5:30 pm">
+<meta name="twitter:image" content="https://papertheater.studio/examples/shared/media/ananya-kabir.jpg">
+<link rel="preload" href="media/film-ruby-first.jpg?v=3" as="image">
+<link rel="preload" href="../../shared/fonts/Corinthia-normal-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../../shared/fonts/CormorantGaramond-normal-2.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="invitation.css?v=4">
+</head>
+<body>
+<button id="sound" type="button" aria-label="Play music" title="Play music" data-playing="false">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M3 9h4l5-4v14l-5-4H3Z"/>
+    <path class="waves" d="M15.5 8.5a5 5 0 0 1 0 7M18.6 5.5a9.2 9.2 0 0 1 0 13"/>
+    <path class="quiet" d="m16 10 5 5m0-5-5 5"/>
+  </svg>
+</button>
+<button id="language" type="button" lang="hi">हिन्दी</button>
+
+<!-- 0 · Заставка: стена из блесток. Гость дует в телефон (или нажимает), блестки осыпаются, открывается занавес, пара танцует -->
+<header class="intro" id="intro" role="button" tabindex="0" aria-label="A wall of red glitter. Blow on your phone or tap to open the invitation from Ananya and Kabir" data-block="intro" data-block-name="0 · Заставка: блестки">
+  <img class="intro__blur" src="media/film-ruby-first.jpg?v=3" alt="" aria-hidden="true">
+  <div class="intro__box">
+    <video class="intro__v" id="film" poster="media/film-ruby-first.jpg?v=3" muted playsinline webkit-playsinline preload="auto" disablepictureinpicture aria-label="Red glitter falls away, the velvet curtain opens and Ananya and Kabir dance in a beam of light"></video>
+    <img class="intro__still" src="media/film-ruby-first.jpg?v=3" alt="" aria-hidden="true">
+    <canvas class="intro__seq" id="anim" aria-hidden="true"></canvas>
+    <img class="intro__last" src="media/film-ruby-last.jpg?v=3" alt="" aria-hidden="true">
+  </div>
+  <div class="intro__shade" aria-hidden="true"></div>
+  <div class="intro__veil" aria-hidden="true"></div>
+
+  <div class="intro__top">
+    <p class="intro__for" id="introFor">A wedding invitation awaits you</p>
+    <span class="intro__mono">A &amp; K</span>
+  </div>
+  <div class="intro__hint">
+    <p class="intro__blow" id="introBlow">Blow on the glitter</p>
+    <p class="intro__or" id="introOr">or simply tap</p>
+    <div class="meter" aria-hidden="true"><i id="meter"></i></div>
+  </div>
+  <button class="mic" hidden id="mic" type="button">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+    <span id="micT">Tap here, then blow</span>
+  </button>
+
+  <div class="hero" aria-live="polite">
+    <p class="hero__tog" id="heroFor">With the blessings of their families</p>
+    <h1 class="hero__names"><span class="hero__n hero__n--1">Ananya</span><span class="hero__amp">&amp;</span><span class="hero__n hero__n--2">Kabir</span></h1>
+    <p class="hero__inv">invite you to celebrate their wedding</p>
+    <p class="hero__date">12 12 2027</p>
+    <p class="hero__place">Rambagh Palace, Jaipur</p>
+  </div>
+</header>
+
+<main id="page">
+
+  <!-- 2 · Письмо: бордовый кружевной конверт, при прокрутке письмо поднимается из кармана -->
+  <section class="sec s-silk letter" id="letter" data-block="letter" data-block-name="2 · Письмо из конверта">
+    <div class="wrap">
+      <div class="env" id="env">
+        <div class="env__back"></div>
+        <article class="note" id="note">
+          <img class="note__pin" src="media/pearl-pin.webp" alt="" aria-hidden="true"><span class="note__hole" aria-hidden="true"></span>
+          <h2 id="dear">Our dearest family and friends</h2>
+          <p class="letter__txt">When the shehnai plays and we take our seven steps around the fire, we want to look up and see you there. Come dance in the baraat and bless us as we begin our life together.</p>
+          <p class="letter__sig">Ananya &amp; Kabir</p>
+        </article>
+        <div class="env__front"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3 · Календарь: настольный перекидной, прокрутка листает месяцы до июня, дата обводится -->
+  <section class="sec s-velvet dsec" id="date" data-block="calendar" data-block-name="3 · Перекидной календарь">
+    <div class="dstage" id="dstage">
+      <h2 class="t rv">Save the date</h2>
+      <p class="sub rv">Turn the pages to our wedding day</p>
+      <div class="desk" id="desk" role="img" aria-label="Sunday, 12 December 2027">
+        <div class="desk__board"></div>
+        <div id="pages"></div>
+        <div class="desk__head" aria-hidden="true">A &amp; K</div>
+        <img class="desk__pearls" src="../../shared/media/pearls-strand.webp" alt="" aria-hidden="true">
+      </div>
+      <div class="dinfo">
+        <p class="dinfo__d"><b>Sunday, 12 December 2027</b>Baraat at 5:30 pm IST</p>
+        <button class="btn btn--gold" id="calAdd" type="button">Add to my calendar</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4 · Вечер -->
+  <section class="sec s-pearl" data-block="plan" data-block-name="4 · Программа вечера">
+    <span class="lace lace--top" aria-hidden="true"></span>
+    <div class="wrap">
+      <h2 class="t rv" style="color:var(--ruby)">The festivities</h2>
+      <p class="sub rv">From the first beat of the dhol to the vidaai</p>
+      <div class="eve" id="eve">
+        <span class="eve__line" aria-hidden="true"><i></i></span>
+        <ol>
+          <li><time>5:30<small>PM</small></time><div class="eve__tx"><b>Baraat</b><span>Join Kabir and his family at the palace gates.</span></div></li>
+          <li><time>6:15<small>PM</small></time><div class="eve__tx"><b>Milni</b><span>The Sharmas welcome the Mehtas with garlands.</span></div></li>
+          <li><time>7:00<small>PM</small></time><div class="eve__tx"><b>Jaimala</b><span>Shower us with rose petals as we exchange garlands.</span></div></li>
+          <li><time>8:00<small>PM</small></time><div class="eve__tx"><b>Shahi bhoj</b><span>Save room for dal baati churma and hot jalebis.</span></div></li>
+          <li><time>9:30<small>PM</small></time><div class="eve__tx"><b>Saat phere</b><span>Seven vows by the sacred fire, followed by vidaai at 11:30 pm.</span></div></li>
+        </ol>
+      </div>
+    </div>
+    <span class="lace lace--bot" aria-hidden="true"></span>
+  </section>
+
+  <!-- 5 · Место -->
+  <section class="sec s-night" data-block="venue" data-block-name="5 · Место">
+    <div class="wrap">
+      <h2 class="t rv">The venue</h2>
+      <figure class="arch rv"><div class="arch__in"><img src="../../shared/media/ananya-kabir.jpg" alt="Ananya and Kabir in wedding attire" loading="lazy"></div></figure>
+      <p class="v-name rv">Rambagh Palace</p>
+      <p class="v-addr rv">Bhawani Singh Road, Jaipur, Rajasthan 302005</p>
+      <div class="v-acts rv">
+        <a class="btn btn--gold" id="route" href="https://www.google.com/maps/search/?api=1&amp;query=Rambagh+Palace+Jaipur" target="_blank" rel="noopener">Get directions</a>
+      </div>
+      <div class="v-map rv"><iframe class="map" id="map" title="Map: Rambagh Palace" referrerpolicy="no-referrer-when-downgrade" src="about:blank"></iframe></div>
+      <div class="v-how rv">
+        <div><b>Arrival</b><p>Meet us at the main gate by 5:15 pm for the baraat.</p></div>
+        <div><b>Stay</b><p>Coming from outside Jaipur? Let us know your travel dates in your reply.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6 · Дресс-код: два образа в арке, палитра атласом -->
+  <section class="sec s-silk" data-block="dress" data-block-name="6 · Дресс-код">
+    <div class="wrap">
+      <h2 class="t rv">What to wear</h2>
+      <p class="sub rv" id="swName">Festive Indian attire in jewel tones and gold</p>
+      <div class="fab rv">
+        <figure><img src="../../shared/media/silk.jpg" alt="Bordeaux satin" loading="lazy"><figcaption>Satin</figcaption></figure>
+        <figure><img src="../../shared/media/velvet.jpg" alt="Red velvet" loading="lazy"><figcaption>Velvet</figcaption></figure>
+        <figure><img src="../../shared/media/fabric-sequins.jpg" alt="Ruby sequins" loading="lazy"><figcaption>Sequins</figcaption></figure>
+        <figure><img src="../../shared/media/fabric-pearls.jpg" alt="Ivory silk trimmed with pearls" loading="lazy"><figcaption>Pearls</figcaption></figure>
+      </div>
+      <ul class="pal rv" id="sw" aria-label="Our colours">
+        <li><button type="button" style="--c:#16060b" aria-pressed="false" data-n="Midnight" aria-label="Midnight"></button><span>Midnight</span></li>
+        <li><button type="button" style="--c:#5a0814" aria-pressed="false" data-n="Maroon" aria-label="Maroon"></button><span>Maroon</span></li>
+        <li><button type="button" style="--c:#a3172d" aria-pressed="false" data-n="Ruby" aria-label="Ruby"></button><span>Ruby</span></li>
+        <li><button type="button" style="--c:#cfa56d" aria-pressed="false" data-n="Gold" aria-label="Gold"></button><span>Gold</span></li>
+        <li><button type="button" style="--c:#e2bdb5" aria-pressed="false" data-n="Blush" aria-label="Blush"></button><span>Blush</span></li>
+      </ul>
+      <dl class="dc rv">
+        <div><dt>For her</dt><dd>A silk saree, a lehenga or your favourite anarkali.</dd></div>
+        <div><dt>For him</dt><dd>A kurta with a Nehru jacket, a bandhgala or a sherwani.</dd></div>
+        <div><dt>For the baraat</dt><dd>Bring comfortable juttis. The dhol will be hard to resist.</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <!-- 7 · Пожелания -->
+  <section class="sec s-pearl" data-block="details" data-block-name="7 · Пожелания">
+    <span class="lace lace--top" aria-hidden="true"></span>
+    <div class="wrap">
+      <h2 class="t rv" style="color:var(--ruby)">A few wishes</h2>
+      <div class="wish">
+        <article class="wcard rv"><h3>Your blessings</h3><p>Please come with your blessings. That is all the shagun we need.</p></article>
+        <article class="wcard rv"><h3>Our little guests</h3><p>Bring the children along. Our youngest cousins are saving them a dance.</p></article>
+        <article class="wcard rv"><h3>At the mandap</h3><p>Please put your phones away during the pheras so everyone can see the ceremony.</p></article>
+      </div>
+    </div>
+    <span class="lace lace--bot" aria-hidden="true"></span>
+  </section>
+
+  <!-- 8 · Анкета гостя -->
+  <section class="sec s-velvet" id="rsvp" data-block="rsvp" data-block-name="8 · Анкета гостя">
+    <div class="wrap">
+      <div class="rsvp" id="rsvpBox">
+        <h2 class="t">Will you join us?</h2>
+        <p class="sub">Kindly reply by 20 November 2027</p>
+        <form id="form" novalidate>
+          <div class="f">
+            <label for="gName">Your full name</label>
+            <input class="in" id="gName" name="name" autocomplete="name" required aria-describedby="gNameErr">
+            <p class="err" id="gNameErr" hidden>Please enter your name</p>
+          </div>
+          <fieldset class="f">
+            <legend>Will you attend?</legend>
+            <div class="choice">
+              <label><input type="radio" name="come" value="yes"> Yes, with pleasure</label>
+              <label><input type="radio" name="come" value="no"> Sadly, I can’t attend</label>
+              <label><input type="radio" name="come" value="later"> I’ll confirm later</label>
+            </div>
+            <p class="err" id="comeErr" hidden>Please choose one option</p>
+          </fieldset>
+          <div class="only-yes">
+            <div class="f">
+              <label for="plus">Joining me</label>
+              <input class="in" id="plus" name="plus" placeholder="Names of family members" autocomplete="off">
+              <small>Leave blank if you are coming alone</small>
+            </div>
+            <fieldset class="f">
+              <legend>Meal preference</legend>
+              <div class="choice choice--two">
+                <label><input type="radio" name="menu" value="Vegetarian"> Vegetarian</label>
+                <label><input type="radio" name="menu" value="Jain"> Jain</label>
+                <label><input type="radio" name="menu" value="Vegan"> Vegan</label>
+                <label><input type="radio" name="menu" value="No preference"> No preference</label>
+              </div>
+            </fieldset>
+            <div class="f">
+              <label for="food">Allergies or dietary needs</label>
+              <input class="in" id="food" name="food" placeholder="For example, no peanuts">
+            </div>
+            <fieldset class="f">
+              <legend>What would you like to drink?</legend>
+              <div class="choice choice--two">
+                <label><input type="checkbox" name="drink" value="Masala chai"> Masala chai</label>
+                <label><input type="checkbox" name="drink" value="Thandai"> Thandai</label>
+                <label><input type="checkbox" name="drink" value="Jaljeera"> Jaljeera</label>
+                <label><input type="checkbox" name="drink" value="Lassi"> Lassi</label>
+                <label><input type="checkbox" name="drink" value="Rose sharbat"> Rose sharbat</label>
+                <label><input type="checkbox" name="drink" value="Nimbu pani"> Nimbu pani</label>
+              </div>
+            </fieldset>
+            <div class="f">
+              <label for="song">Your favourite baraat song</label>
+              <input class="in" id="song" name="song" placeholder="Song or artist">
+            </div>
+          </div>
+          <div class="f">
+            <label for="msg">A message for the couple</label>
+            <textarea class="in" id="msg" name="msg"></textarea>
+          </div>
+          <button class="btn btn--wide" type="submit">Prepare my reply</button>
+        </form>
+        <div class="done" id="done" role="status" tabindex="-1">
+          <p class="p" id="doneP">Choose the family chat in WhatsApp to send your reply.</p>
+          <div class="ticket" id="ticket" hidden>
+            <span class="ticket__h">Our guest</span>
+            <span class="ticket__name" id="tkName"></span>
+            <span class="ticket__plus" id="tkPlus"></span>
+            <dl class="ticket__grid">
+              <div><dt>Date</dt><dd>12.12.2027</dd></div>
+              <div><dt>Time</dt><dd>5:30 pm</dd></div>
+              <div class="w"><dt>Venue</dt><dd>Rambagh Palace</dd></div>
+            </dl>
+          </div>
+          <a class="btn btn--wide send" id="send" target="_blank" rel="noopener">Send via WhatsApp</a><div class="btns"><button class="btn" id="again" type="button">Edit my reply</button></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 9 · Вопросы -->
+  <section class="sec s-night" data-block="faq" data-block-name="9 · Вопросы">
+    <div class="wrap">
+      <h2 class="t rv">Good to know</h2>
+      <div class="faq rv">
+        <details><summary>Can I join after the baraat?</summary><p>Yes. The jaimala begins at 7 pm and the pheras at 9:30 pm.</p></details>
+        <details><summary>What should I pack for the evening?</summary><p>Bring a shawl or a jacket for the outdoor ceremonies in December.</p></details>
+        <details><summary>Will there be Jain food?</summary><p>Yes. Please select Jain in your reply so we can plan the meal.</p></details>
+        <details><summary>Who can help with travel?</summary><p>Please message the family member who sent you this invitation. </p></details>
+      </div>
+    </div>
+  </section>
+
+  <!-- 10 · До встречи: таймер на фоне сцены с занавесом -->
+  <section class="sec closing" data-block="end" data-block-name="10 · До встречи">
+    <div class="wrap">
+      <h2 class="t rv">Until we meet</h2>
+      <div class="cd rv" role="timer" aria-label="Time until the wedding">
+        <div><b data-cd="d">0</b><span>days</span></div><i aria-hidden="true">:</i>
+        <div><b data-cd="h">0</b><span>hours</span></div><i aria-hidden="true">:</i>
+        <div><b data-cd="m">0</b><span>minutes</span></div>
+      </div>
+      <div class="love rv"><p>With love,</p><p class="s">Ananya<em>&amp;</em>Kabir</p></div>
+      <a class="btn btn--gold share rv" id="share" target="_blank" rel="noopener">Share on WhatsApp</a>
+    </div>
+  </section>
+
+</main>
+
+
+<div class="dock" id="dock"><a class="btn btn--gold" href="#rsvp">Reply to the invitation</a></div>
+
+<audio id="music" src="media/jai-jai-ram.mp3" preload="auto" autoplay loop></audio>
+<script src="language.js"></script>
+<script src="invitation.js?v=4"></script>
+<script src="../../shared/catalogue.js"></script></body>
+</html>

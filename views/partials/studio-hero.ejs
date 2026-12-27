@@ -1,0 +1,47 @@
+<% const featured=designs.find(d=>d.example); const price=k=>money(config.packages[k].price); %>
+<a class="announcement" href="#formats">3D Opening <%= price('opening') %> · Full Invitation <%= price('invitation') %> · Signature <%= price('custom') %></a>
+<header class="showroom" id="top">
+ <div class="spread">
+  <div class="headline">
+    <span class="eyeline">Paper Theater · Digital invitations</span>
+    <h1>3D invitation websites <em>for your celebrations.</em></h1>
+  </div>
+  <% if(featured){ %>
+  <div class="showcase">
+    <button type="button" class="favourite" data-feature="<%= featured.slug %>">Studio favourite · <%= featured.name %></button>
+    <div class="eyeline">A 3D opening. Then your invitation website.</div>
+    <div class="duet">
+      <div>
+        <span class="caption">01 · The opening</span>
+        <button type="button" class="device theatre" aria-label="Play or pause the opening">
+          <%- include('opening-film',{d:featured,hero:true}) %>
+        </button>
+        <button type="button" class="player" data-play>Play opening</button>
+      </div>
+      <div>
+        <span class="caption">02 · The invitation website</span>
+        <%- include('example-frame',{featured}) %>
+        <button class="player" type="button" data-next>Scroll invitation ↓</button>
+      </div>
+    </div>
+    </div>
+  <% } %>
+  <div class="intro">
+    <p>A personal website for your wedding, birthday or celebration. Guests open one link to see your invitation, check the schedule and find the venue.</p>
+    <p>Pick a design or tell us your idea. A designer will bring it to life with your names, colours and music.</p>
+  </div>
+  <div class="hero-actions">
+    <a class="btn btn-red" href="#catalog">Browse invitations <span>↗</span></a>
+    <a class="btn btn-ghost" href="#formats">Compare plans <span>↗</span></a>
+  </div>
+  <div class="assurances">
+    <span><b>From <%= price('opening') %></b><small>Full website <%= price('invitation') %></small></span>
+    <span><b>Your own designer</b><small>Personal support</small></span>
+    <span><b>24-hour opening</b><small>With your initials</small></span>
+  </div>
+ </div>
+</header>
+<div class="occasions">
+  <small>For every celebration</small>
+  <div><a href="#catalog" data-event="wedding"><%= t('common.wedding') %></a>✧<a href="#catalog" data-event="birthday"><%= t('common.birthday') %></a>✧<a href="#request">Engagements</a>✧<a href="#request">Your traditions</a></div>
+</div>

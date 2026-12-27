@@ -1,0 +1,21 @@
+{
+  "name": "paper-theater",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Paper Theater — digital invitation studio. Storefront, WhatsApp order flow, invitation viewer, RSVP, client dashboard and admin.",
+  "type": "module",
+  "main": "server.js",
+  "scripts": {
+    "start": "node --no-warnings server.js",
+    "dev": "node --no-warnings --watch server.js"
+  },
+  "engines": {
+    "node": "24.x"
+  },
+  "dependencies": {
+    "ejs": "^3.1.10",
+    "express": "^4.21.2",
+    "express-async-errors": "^3.1.1",
+    "pg": "^8.23.1"
+  }
+}

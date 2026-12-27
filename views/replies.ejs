@@ -1,0 +1,371 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title><%= o ? ([o.name_a, o.name_b].filter(Boolean).join(' & ') + ' — Guest Replies') : 'Guest Replies' %> · <%= config.brand.name %></title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="icon" href="/img/favicon.svg?v=stage1" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f9dcd6;
+  --surface:#fff7f5;
+  --card:#ffffff;
+  --petrol:#00565b;
+  --petrol-dark:#003e42;
+  --ruby:#83254a;
+  --ink:#252b31;
+  --muted:#5f676e;
+  --line:rgba(0,86,91,.14);
+  --yes-bg:#e3f3ed; --yes-ink:#0b6143;
+  --maybe-bg:#fdf2db; --maybe-ink:#8a5a08;
+  --no-bg:#fae6ea; --no-ink:#8a1f39;
+  --serif:'Cormorant Garamond',Georgia,serif;
+  --sans:'Manrope',system-ui,-apple-system,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font:15px/1.5 var(--sans);-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+
+.rp-top{
+  position:sticky;top:0;z-index:30;
+  background:rgba(249,220,214,.92);backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--line);
+}
+.rp-top-in{
+  max-width:1180px;margin:0 auto;padding:14px 20px;
+  display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;
+}
+.rp-brand{display:flex;align-items:center;gap:10px;font-family:var(--serif);font-size:1.3rem;font-weight:600;letter-spacing:.02em;color:var(--petrol)}
+.rp-brand span{font-family:var(--sans);font-size:.72rem;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--ruby);padding-left:10px;border-left:1px solid var(--line)}
+.rp-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.rp-btn{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:9px 15px;border-radius:999px;border:1px solid var(--line);
+  background:var(--card);color:var(--ink);font:600 .83rem/1 var(--sans);
+  cursor:pointer;transition:transform .12s ease,background .15s ease,border-color .15s ease;
+}
+.rp-btn:hover{border-color:var(--petrol);background:#fff}
+.rp-btn.primary{background:var(--petrol);border-color:var(--petrol);color:#fff}
+.rp-btn.primary:hover{background:var(--petrol-dark)}
+.rp-btn.ruby{background:var(--ruby);border-color:var(--ruby);color:#fff}
+.rp-btn.ruby:hover{filter:brightness(1.08)}
+
+.rp-wrap{max-width:1180px;margin:0 auto;padding:28px 20px 64px}
+
+.rp-hero{
+  background:linear-gradient(135deg,#00565b 0%,#003b3f 100%);
+  color:#fff7f5;border-radius:22px;padding:28px 28px 26px;
+  display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap;
+  box-shadow:0 18px 44px rgba(0,62,66,.18);
+  margin-bottom:22px;
+}
+.rp-eyebrow{font-size:.72rem;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:#f5c5bc;margin-bottom:6px}
+.rp-title{font-family:var(--serif);font-size:clamp(2rem,4vw,3rem);font-weight:500;line-height:1.05;margin:0 0 8px}
+.rp-sub{margin:0;color:rgba(255,247,245,.82);font-size:.9rem;display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+.rp-live{display:inline-flex;align-items:center;gap:7px;font-size:.78rem;font-weight:600;padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.12);color:#fff}
+.rp-dot{width:8px;height:8px;border-radius:50%;background:#5be3a9;box-shadow:0 0 0 4px rgba(91,227,169,.22)}
+
+.rp-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:22px}
+.rp-kpi{
+  background:var(--card);border:1px solid var(--line);border-radius:18px;
+  padding:18px 20px;box-shadow:0 6px 20px rgba(37,43,49,.04);
+}
+.rp-kpi small{display:block;font-size:.72rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+.rp-kpi strong{display:block;font-family:var(--serif);font-size:2.35rem;line-height:1;font-weight:600;color:var(--petrol)}
+.rp-kpi.ruby strong{color:var(--ruby)}
+.rp-kpi .rp-kpi-sub{margin-top:6px;font-size:.8rem;color:var(--muted)}
+
+.rp-panel{
+  background:var(--card);border:1px solid var(--line);border-radius:20px;
+  box-shadow:0 10px 30px rgba(37,43,49,.05);overflow:hidden;
+}
+.rp-bar{
+  padding:16px 18px;border-bottom:1px solid var(--line);
+  display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+  background:var(--surface);
+}
+.rp-search{
+  flex:1 1 240px;max-width:380px;
+  padding:10px 14px;border-radius:999px;border:1px solid var(--line);
+  background:#fff;font:500 .88rem var(--sans);color:var(--ink);outline:none;
+}
+.rp-search:focus{border-color:var(--petrol);box-shadow:0 0 0 3px rgba(0,86,91,.12)}
+.rp-pills{display:flex;gap:6px;flex-wrap:wrap}
+.rp-pill{
+  padding:8px 13px;border-radius:999px;border:1px solid var(--line);
+  background:#fff;color:var(--muted);font:600 .8rem/1 var(--sans);cursor:pointer;
+}
+.rp-pill.on{background:var(--petrol);border-color:var(--petrol);color:#fff}
+
+.rp-table-wrap{overflow-x:auto}
+.rp-table{width:100%;border-collapse:collapse;font-size:.88rem}
+.rp-table th{
+  text-align:left;padding:12px 16px;font-size:.72rem;font-weight:700;
+  letter-spacing:.11em;text-transform:uppercase;color:var(--muted);
+  border-bottom:1px solid var(--line);background:#fcfaf9;white-space:nowrap;
+}
+.rp-table td{padding:14px 16px;border-bottom:1px solid rgba(0,86,91,.08);vertical-align:top}
+.rp-table tbody tr:hover{background:#fffaf8}
+.rp-table tbody tr:last-child td{border-bottom:0}
+
+.rp-guest{font-weight:700;color:var(--ink);font-size:.94rem}
+.rp-contact{font-size:.78rem;color:var(--muted);margin-top:2px}
+.rp-status{display:inline-flex;align-items:center;padding:4px 10px;border-radius:999px;font-size:.74rem;font-weight:700;letter-spacing:.04em;white-space:nowrap}
+.rp-status.yes{background:var(--yes-bg);color:var(--yes-ink)}
+.rp-status.maybe{background:var(--maybe-bg);color:var(--maybe-ink)}
+.rp-status.no{background:var(--no-bg);color:var(--no-ink)}
+.rp-tag{display:inline-block;padding:3px 8px;border-radius:7px;background:#f4ecea;color:var(--ink);font-size:.76rem;margin:2px 4px 2px 0}
+.rp-tag.stay{background:#e7f3f3;color:var(--petrol)}
+.rp-note{max-width:260px;color:var(--ink);line-height:1.45;font-size:.84rem}
+.rp-time{font-size:.77rem;color:var(--muted);white-space:nowrap}
+.rp-empty{padding:48px 20px;text-align:center;color:var(--muted)}
+.rp-foot{text-align:center;margin-top:24px;font-size:.8rem;color:var(--muted)}
+
+.rp-404{max-width:480px;margin:72px auto;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:36px 28px;text-align:center}
+.rp-404 h1{font-family:var(--serif);font-size:2rem;margin:10px 0 8px;color:var(--petrol)}
+.rp-404 p{color:var(--muted);margin:0 0 20px}
+
+@media (max-width:860px){
+  .rp-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:520px){
+  .rp-hero{padding:22px 18px}
+  .rp-kpis{gap:10px}
+  .rp-kpi{padding:14px}
+  .rp-kpi strong{font-size:1.9rem}
+}
+</style>
+</head>
+<body>
+<header class="rp-top">
+  <div class="rp-top-in">
+    <a class="rp-brand" href="/en/">
+      <img src="/img/logo-emblem.svg?v=stage1" width="42" height="34" alt="">
+      <%= config.brand.name %>
+      <span>Guest Replies</span>
+    </a>
+    <% if (o) { %>
+      <div class="rp-actions">
+        <a class="rp-btn" href="<%= guestUrl %>" target="_blank" rel="noopener">View Invitation ↗</a>
+        <button class="rp-btn" type="button" id="rp-refresh">Refresh</button>
+        <a class="rp-btn primary" href="<%= csvUrl %>">Download CSV ↓</a>
+      </div>
+    <% } %>
+  </div>
+</header>
+
+<main class="rp-wrap">
+<% if (!o) { %>
+  <section class="rp-404">
+    <img src="/img/logo-emblem.svg?v=stage1" width="84" height="68" style="display:block;margin:auto" alt="">
+    <h1>Replies link not found</h1>
+    <p>Please check that you pasted the complete Guest Replies link from Paper Theater, or contact us if you need a fresh copy.</p>
+    <a class="rp-btn primary" href="/en/">Back to Paper Theater</a>
+  </section>
+<% } else { %>
+  <section class="rp-hero">
+    <div>
+      <div class="rp-eyebrow"><%= d ? d.name : 'Signature Invitation' %> · Order <%= o.code %></div>
+      <h1 class="rp-title"><%= [o.name_a, o.name_b].filter(Boolean).join(' & ') %></h1>
+      <p class="rp-sub">
+        <% if (o.event_date) { %><span>Event Date: <strong><%= o.event_date %></strong></span><% } %>
+        <span id="rp-total-label"><%= rsvps.length %> replies received</span>
+      </p>
+    </div>
+    <div class="rp-live"><span class="rp-dot"></span><span id="rp-updated">Live · Auto-refreshes every 30s</span></div>
+  </section>
+
+  <section class="rp-kpis" aria-label="RSVP Summary">
+    <div class="rp-kpi">
+      <small>Total Headcount</small>
+      <strong id="k-headcount">0</strong>
+      <div class="rp-kpi-sub" id="k-headcount-sub">Confirmed guests incl. plus-ones &amp; kids</div>
+    </div>
+    <div class="rp-kpi">
+      <small>Attending</small>
+      <strong id="k-yes">0</strong>
+      <div class="rp-kpi-sub" id="k-yes-sub">Confirmed replies</div>
+    </div>
+    <div class="rp-kpi">
+      <small>Not Sure Yet</small>
+      <strong id="k-maybe">0</strong>
+      <div class="rp-kpi-sub">Awaiting final confirmation</div>
+    </div>
+    <div class="rp-kpi ruby">
+      <small>Declined</small>
+      <strong id="k-no">0</strong>
+      <div class="rp-kpi-sub">Unable to attend</div>
+    </div>
+  </section>
+
+  <section class="rp-panel">
+    <div class="rp-bar">
+      <input class="rp-search" id="rp-search" type="search" placeholder="Search guest name, plus-one, meal, note…" aria-label="Search guest replies">
+      <div class="rp-pills" role="tablist" aria-label="Filter replies by status">
+        <button class="rp-pill on" type="button" data-filter="all">All (<span id="c-all">0</span>)</button>
+        <button class="rp-pill" type="button" data-filter="yes">Attending (<span id="c-yes">0</span>)</button>
+        <button class="rp-pill" type="button" data-filter="maybe">Not sure (<span id="c-maybe">0</span>)</button>
+        <button class="rp-pill" type="button" data-filter="no">Declined (<span id="c-no">0</span>)</button>
+      </div>
+    </div>
+
+    <div class="rp-table-wrap">
+      <table class="rp-table">
+        <thead>
+          <tr>
+            <th>Guest</th>
+            <th>Reply</th>
+            <th>Party Size</th>
+            <th>Preferences</th>
+            <th>Travel &amp; Stay</th>
+            <th>Note</th>
+            <th>Received</th>
+          </tr>
+        </thead>
+        <tbody id="rp-rows"></tbody>
+      </table>
+      <div class="rp-empty" id="rp-empty" hidden>No matching replies found.</div>
+    </div>
+  </section>
+
+  <p class="rp-foot">Read-only guest replies dashboard powered by <strong><%= config.brand.name %></strong> · Private link — share only with family or your planner.</p>
+
+  <script>
+  (() => {
+    const API_URL = <%- JSON.stringify(apiUrl) %>;
+    let rows = <%- JSON.stringify(rsvps) %>;
+    let filter = 'all';
+    let query = '';
+
+    const $ = (id) => document.getElementById(id);
+    const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+
+    function partyCount(r) {
+      if (r.attending !== 'yes') return 0;
+      return 1 + (r.companion_name && r.companion_name.trim() ? 1 : 0) + (Number(r.children) || 0);
+    }
+
+    function fmtTime(iso) {
+      if (!iso) return '—';
+      const d = new Date(iso.includes('T') ? iso : iso.replace(' ', 'T') + 'Z');
+      if (Number.isNaN(d.getTime())) return iso.slice(0, 16);
+      return d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }) + ', ' + d.toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' });
+    }
+
+    function render() {
+      const yes = rows.filter((r) => r.attending === 'yes');
+      const maybe = rows.filter((r) => r.attending === 'maybe');
+      const no = rows.filter((r) => r.attending === 'no');
+      const companions = yes.filter((r) => (r.companion_name || '').trim()).length;
+      const kids = yes.reduce((a, r) => a + (Number(r.children) || 0), 0);
+      const headcount = yes.length + companions + kids;
+
+      $('k-headcount').textContent = headcount;
+      $('k-headcount-sub').textContent = `${yes.length} guests + ${companions} plus-ones + ${kids} kids`;
+      $('k-yes').textContent = yes.length;
+      $('k-yes-sub').textContent = rows.length ? `${Math.round((yes.length / rows.length) * 100)}% of replies` : 'Confirmed replies';
+      $('k-maybe').textContent = maybe.length;
+      $('k-no').textContent = no.length;
+      $('rp-total-label').textContent = `${rows.length} ${rows.length === 1 ? 'reply' : 'replies'} received`;
+
+      $('c-all').textContent = rows.length;
+      $('c-yes').textContent = yes.length;
+      $('c-maybe').textContent = maybe.length;
+      $('c-no').textContent = no.length;
+
+      const q = query.trim().toLowerCase();
+      const filtered = rows.filter((r) => {
+        if (filter !== 'all' && r.attending !== filter) return false;
+        if (!q) return true;
+        const hay = [r.guest_name, r.companion_name, r.meal, r.drink, r.moments, r.travel, r.contact, r.note].join(' ').toLowerCase();
+        return hay.includes(q);
+      });
+
+      const tbody = $('rp-rows');
+      const empty = $('rp-empty');
+      if (!filtered.length) {
+        tbody.innerHTML = '';
+        empty.hidden = false;
+        return;
+      }
+      empty.hidden = true;
+
+      const labels = { yes: 'Attending', maybe: 'Not sure', no: 'Declined' };
+      tbody.innerHTML = filtered.map((r) => {
+        const partyBits = [];
+        if (r.attending === 'no') {
+          partyBits.push('<span style="color:var(--muted)">—</span>');
+        } else {
+          const total = partyCount(r);
+          partyBits.push(`<strong>${total || 1}</strong> ${(total || 1) === 1 ? 'guest' : 'guests'}`);
+          if ((r.companion_name || '').trim()) partyBits.push(`<div class="rp-contact">+ ${esc(r.companion_name)}</div>`);
+          if (Number(r.children) > 0) partyBits.push(`<div class="rp-contact">+ ${Number(r.children)} ${Number(r.children) === 1 ? 'child' : 'children'}</div>`);
+        }
+
+        const prefBits = [];
+        if (r.meal) prefBits.push(`<span class="rp-tag">🍽 ${esc(r.meal)}</span>`);
+        if (r.drink) prefBits.push(`<span class="rp-tag">🥂 ${esc(r.drink)}</span>`);
+        if (r.moments) prefBits.push(`<div class="rp-contact" style="margin-top:4px">${esc(r.moments)}</div>`);
+
+        const travelBits = [];
+        if (r.travel) travelBits.push(`<div>${esc(r.travel)}</div>`);
+        if (String(r.accommodation || '').toLowerCase() === 'yes') travelBits.push('<span class="rp-tag stay">Stay needed</span>');
+
+        return `<tr>
+          <td>
+            <div class="rp-guest">${esc(r.guest_name)}</div>
+            ${r.contact ? `<div class="rp-contact">${esc(r.contact)}</div>` : ''}
+          </td>
+          <td><span class="rp-status ${esc(r.attending)}">${labels[r.attending] || esc(r.attending)}</span></td>
+          <td>${partyBits.join('')}</td>
+          <td>${prefBits.length ? prefBits.join('') : '<span style="color:var(--muted)">—</span>'}</td>
+          <td>${travelBits.length ? travelBits.join('') : '<span style="color:var(--muted)">—</span>'}</td>
+          <td><div class="rp-note">${r.note ? esc(r.note) : '<span style="color:var(--muted)">—</span>'}</div></td>
+          <td class="rp-time">${esc(fmtTime(r.updated_at || r.created_at))}</td>
+        </tr>`;
+      }).join('');
+    }
+
+    document.querySelectorAll('[data-filter]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        filter = btn.dataset.filter;
+        document.querySelectorAll('[data-filter]').forEach((b) => b.classList.toggle('on', b === btn));
+        render();
+      });
+    });
+
+    $('rp-search').addEventListener('input', (e) => {
+      query = e.target.value;
+      render();
+    });
+
+    async function refresh() {
+      const btn = $('rp-refresh');
+      if (btn) btn.textContent = 'Refreshing…';
+      try {
+        const res = await fetch(API_URL, { cache: 'no-store' });
+        if (res.ok) {
+          const data = await res.json();
+          if (Array.isArray(data.rsvps)) {
+            rows = data.rsvps;
+            render();
+            $('rp-updated').textContent = 'Updated ' + new Date().toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' });
+          }
+        }
+      } catch (_) {}
+      if (btn) btn.textContent = 'Refresh';
+    }
+
+    $('rp-refresh')?.addEventListener('click', refresh);
+    setInterval(refresh, 30000);
+    render();
+  })();
+  </script>
+<% } %>
+</main>
+</body>
+</html>

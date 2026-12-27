@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en" data-scene="cover">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#080f1c">
+<meta name="robots" content="noindex">
+<title>Ananya &amp; Kabir · A wedding invitation</title>
+<meta property="og:title" content="Ananya &amp; Kabir · Ram Mandir – Temple of Light">
+<meta property="og:description" content="12 December 2027 · Rambagh Palace, Jaipur">
+<meta property="og:url" content="https://papertheater.studio/examples/temple-of-light/full/">
+<meta property="og:image" content="https://papertheater.studio/examples/temple-of-light/full/media/night.webp">
+<link rel="preload" as="image" href="media/night.webp">
+<link rel="preload" as="font" type="font/woff2" href="../../shared/fonts/Corinthia-normal-400.woff2" crossorigin>
+<link rel="stylesheet" href="style.css?v=4">
+<script defer src="wedding.js"></script>
+<script defer src="invitation.js?v=4"></script>
+<script defer src="ceremony.js?v=4"></script>
+</head>
+<body>
+<svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+ <symbol id="flower" viewBox="0 0 100 64">
+  <g stroke="currentColor" fill="none" stroke-width="1.5" stroke-linejoin="round">
+    <path d="M50 54Q26 36 50 5Q74 36 50 54Z M50 54Q40 38 50 21Q60 38 50 54Z"/>
+    <path id="petal" d="M39 27Q30 18 19 17Q23 47 50 54Q21 55 6 32Q16 31 24 34M50 54Q36 48 30 31Q43 36 50 54 M50 54Q38 62 23 55"/>
+    <use href="#petal" transform="translate(100) scale(-1 1)"/>
+  </g>
+  <path fill="currentColor" d="M50 56l3 3-3 4-3-4zM31 16l2-4 1 4-1 4zm35 0 1-4 2 4-2 4z"/>
+ </symbol>
+</svg>
+<audio id="song" loop preload="none" src="media/mangal-rang.mp3"></audio>
+<button class="circle" id="sound" aria-label="Unmute music" aria-pressed="false" title="Unmute music">
+ <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4 5.7 9H2.5v6h3.2l5.3 5Z"/><path class="silent" d="m16 10 5 5m-5 0 5-5"/><path class="audible" d="M15 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/></svg>
+</button>
+<header id="hero">
+ <div class="stage">
+  <canvas id="glow" width="180" height="320" aria-hidden="true"></canvas>
+  <video id="film" playsinline webkit-playsinline muted preload="auto" disablepictureinpicture poster="media/night.webp" aria-label="Temple doors open under a starry sky, revealing a hall lit by oil lamps."></video>
+  <img id="still" class="still" alt="" src="media/night.webp">
+ </div>
+ <canvas id="sky" aria-hidden="true"></canvas>
+ <canvas id="diyas" aria-hidden="true"></canvas>
+ <button id="open" aria-label="Tap here to open the invitation. You are invited.">
+  <span class="front">
+   <span class="tap"><span class="ink">Tap here</span></span>
+   <span class="ink invitation-line">You are invited</span>
+  </span>
+ </button>
+ <div class="controls" hidden>
+  <button class="circle" id="pause" aria-label="Pause film"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14m8-14v14" stroke-width="3"/></svg></button>
+  <button id="skip">Skip intro</button>
+ </div>
+ <div class="invited" hidden>
+  <div class="words">
+   <h1 class="names"><span class="ink" data-first></span><i class="ink">&amp;</i><span class="ink" data-second></span></h1>
+   <p class="ink" data-date></p>
+   <p class="ink" data-place></p>
+  </div>
+  <a class="explore" href="#letter">Scroll to explore<span class="scroll-cue" aria-hidden="true"></span></a>
+  <button class="circle" id="replay" aria-label="Replay film" title="Replay film"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10a9 9 0 1 1 1.4 7M3 4v6h6"/></svg></button>
+ </div>
+</header>
+<main hidden>
+ <div class="royal-chapter">
+  <section id="letter" aria-label="A wedding blessing">
+   <div class="parchment">
+    <div class="sheet">
+     <div class="roll-copy" id="blessing" aria-hidden="true">
+      <h2 lang="sa">इयं सीता मम सुता<br>सहधर्मचरी तव।</h2>
+      <cite>Valmiki Ramayana · 1.73.27</cite>
+      <div class="jewel"></div>
+      <p>As Ram and Sita walked together in dharma, may we walk hand in hand, with love in our hearts and your blessings at our side.</p>
+      <p class="signature" data-couple></p>
+     </div>
+    </div>
+    <div class="spindle top"></div>
+    <div class="spindle bottom" id="pull" role="slider" aria-label="Pull down to unroll the blessing" aria-controls="blessing" tabindex="0" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-orientation="vertical">
+     <span class="pendant"><svg aria-hidden="true"><use href="#flower"/></svg></span>
+     <span class="guidance">Pull down to open</span>
+    </div>
+   </div>
+  </section>
+  <div class="chapter-divider" aria-hidden="true"><svg><use href="#flower"/></svg></div>
+  <section id="date">
+   <h2 class="reveal">Save the date</h2>
+   <div class="calendar reveal"><img src="../../shared/media/pearls-strand.webp" alt=""><div id="pad" class="tear-pad" role="button" tabindex="0" aria-label="Wedding date calendar. Tap to replay tear-off animation."></div></div>
+   <p data-date></p><p class="small" id="start"></p>
+   <button class="action" id="add">Add to calendar</button>
+  </section>
+ </div>
+ <section id="events">
+  <div class="corridor" aria-hidden="true">
+   <img src="media/festivities-bg.jpg" alt="" loading="lazy" width="1125" height="2000">
+   <canvas id="events-magic"></canvas>
+  </div>
+  <div class="programme">
+   <svg class="lotus" aria-hidden="true"><use href="#flower"/></svg>
+   <h2 class="reveal">The festivities</h2>
+   <ol id="timeline"></ol>
+  </div>
+ </section>
+  <section id="venue" class="ruby">
+    <div class="wrap">
+      <h2 class="t reveal">The venue</h2>
+      <figure class="arch reveal"><div class="arch__in"><img src="../../shared/media/ananya-kabir.jpg" alt="Ananya and Kabir in wedding attire" loading="lazy"></div></figure>
+      <p id="palace" class="v-name reveal">Rambagh Palace</p>
+      <p id="address" class="v-addr reveal">Bhawani Singh Road, Jaipur, Rajasthan 302005</p>
+      <div class="v-acts reveal">
+        <a class="btn btn--gold" id="route" href="https://www.google.com/maps/search/?api=1&amp;query=Rambagh+Palace+Jaipur" target="_blank" rel="noopener">Get directions</a>
+      </div>
+      <div class="v-map reveal"><iframe class="map" id="map" title="Map: Rambagh Palace" referrerpolicy="no-referrer-when-downgrade" loading="lazy"></iframe></div>
+      <div class="v-how reveal">
+        <div><b>Arrival</b><p>Meet us at the main gate by 5:15 pm for the baraat.</p></div>
+        <div><b>Stay</b><p>Coming from outside Jaipur? Let us know your travel dates in your reply.</p></div>
+      </div>
+    </div>
+  </section>
+ <section class="light" id="attire">
+  <h2 class="reveal">What to wear</h2>
+  <p>Festive Indian attire in the colours of a temple at dusk.</p>
+  <div class="swatches reveal">
+   <figure><div></div><figcaption>Midnight</figcaption></figure>
+   <figure><div></div><figcaption>Marigold</figcaption></figure>
+   <figure><div></div><figcaption>Gold</figcaption></figure>
+   <figure><div></div><figcaption>Pearl</figcaption></figure>
+  </div>
+  <p>Wear a favourite sari, lehenga or anarkali, or pair a kurta with a Nehru jacket. Keep your dancing shoes handy for the baraat.</p>
+ </section>
+ <section class="dark" id="rsvp">
+  <div class="rsvp-card">
+   <svg class="lotus" aria-hidden="true"><use href="#flower"/></svg>
+   <h2 class="reveal">Will you join us?</h2>
+   <p id="deadline"></p>
+   <form id="response">
+    <label>Your full name<input name="guest" autocomplete="name" maxlength="80" pattern=".*\S.*" required></label>
+    <fieldset><legend>Will you attend?</legend>
+     <label><input type="radio" name="attend" value="Yes, with pleasure" required>Yes, with pleasure</label>
+     <label><input type="radio" name="attend" value="Sadly, I can’t attend">Sadly, I can’t attend</label>
+     <label><input type="radio" name="attend" value="I’ll confirm later">I’ll confirm later</label>
+    </fieldset>
+    <fieldset id="preferences" hidden>
+     <label>Who’s joining you?<input name="party" maxlength="160" placeholder="Names of any additional guests"></label>
+     <label>Meal preference<select name="meal"><option>No preference</option><option>Vegetarian</option><option>Jain</option><option>Vegan</option></select></label>
+     <label>Allergies or dietary needs<input name="diet" maxlength="150"></label>
+     <label>Favourite drink<select name="drink"><option>No preference</option><option>Masala chai</option><option>Thandai</option><option>Jaljeera</option><option>Lassi</option><option>Rose sharbat</option><option>Nimbu pani</option></select></label>
+     <label>A song for the baraat<input name="song" maxlength="100"></label>
+    </fieldset>
+    <label>A message for the couple<textarea name="message" rows="3" maxlength="500"></textarea></label>
+    <button class="action" type="submit">Preview my reply</button>
+    <p class="small">You’ll choose the family chat and send your reply in WhatsApp.</p>
+   </form>
+   <div id="reply" hidden>
+    <h3 tabindex="-1">Your reply</h3><p id="summary"></p>
+    <a class="action" id="send" target="_blank" rel="noopener">Send via WhatsApp</a>
+    <button id="edit">Edit my reply</button>
+   </div>
+  </div>
+ </section>
+ <footer id="closing" class="ruby">
+  <img class="closing-curtain" src="media/gold-curtain.webp" width="1620" height="2880" alt="" loading="lazy">
+  <div class="wrap">
+   <div class="farewell">
+    <h2 class="t reveal" id="until">Until we meet</h2>
+    <div id="countdown" class="cd reveal" role="timer" aria-label="Time until the wedding"></div>
+   </div>
+   <div class="love reveal">
+    <p>With love,</p>
+    <p class="s"><span data-first></span><em>&amp;</em><span data-second></span></p>
+   </div>
+   <a class="btn btn--gold share reveal" id="share" target="_blank" rel="noopener">Share on WhatsApp</a>
+  </div>
+ </footer>
+</main>
+</body>
+</html>

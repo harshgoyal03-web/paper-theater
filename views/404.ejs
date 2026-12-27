@@ -1,0 +1,13 @@
+<%- include('partials/top', { title: '404' }) %>
+<section class="nf">
+  <div>
+    <div class="code">404</div>
+    <h1 class="split" data-split><%= t('notFound.title') %></h1>
+    <p><%= t('notFound.lede') %></p>
+    <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
+      <a class="btn btn-red" href="<%= u('/') %>"><%= t('notFound.home') %></a>
+      <a class="btn btn-ghost" href="<%= wa('general') %>" target="_blank" rel="noopener"><%= t('common.ask') %> ↗</a>
+    </div>
+  </div>
+</section>
+<%- include('partials/bottom') %>

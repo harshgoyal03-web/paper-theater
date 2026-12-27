@@ -1,0 +1,14 @@
+<% const c = t('collection.' + occ); %>
+<%- include('partials/top', { title: c.title, description: c.lede }) %>
+
+<header class="phero">
+  <a class="back" href="<%= u('/#catalog') %>"><span class="arr">←</span> <%= t('common.allCollections') %></a>
+  <h1 class="split" data-split><%= c.title %></h1>
+  <p class="lede reveal"><%= c.lede %></p>
+</header>
+
+<%- include('partials/gallery') %>
+
+<%- include('partials/packages') %>
+<%- include('partials/cta') %>
+<%- include('partials/bottom') %>

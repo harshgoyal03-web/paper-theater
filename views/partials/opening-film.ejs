@@ -1,0 +1,9 @@
+<video muted playsinline loop poster="<%= d.media.cover %>"
+  <% if (hero) { %>id="hero-film" preload="auto"<% } else { %>controls preload="none"<% } %>>
+  <% if (d.example) { %>
+    <source src="<%= d.example.opening %>" type="video/mp4">
+    <% if(d.example.webm){ %><source src="<%= d.example.webm %>" type="video/webm"><% } %>
+  <% } else { %>
+    <source src="<%= d.media.opening || d.media.video %>">
+  <% } %>
+</video>

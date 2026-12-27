@@ -1,0 +1,13 @@
+<section id="request" class="sec">
+  <div class="wrap">
+    <div class="sec-head"><div><span class="idx">Contact the studio</span><h2>Leave a request</h2></div><p>Tell us about your plans. You can review your message in WhatsApp before sending it.</p></div>
+    <form class="form-grid" id="request-form" data-url="https://wa.me/<%= config.whatsapp %>">
+      <label class="field">Your name<input class="input" required name="Name" autocomplete="name"></label>
+      <label class="field">WhatsApp, Instagram or email<input class="input" name="Contact" required></label>
+      <label class="field">Event<select class="input" name="Event"><option>Wedding</option><option>Birthday</option><option>Engagement</option><option>Other</option></select></label>
+      <label class="field">Date<input class="input" type="date" name="Date"></label>
+      <label class="field full">Your ideas (optional)<textarea class="input" name="Message" maxlength="1200"></textarea></label>
+      <button class="btn btn-red">Continue to WhatsApp <span>↗</span></button>
+    </form>
+  </div>
+</section>

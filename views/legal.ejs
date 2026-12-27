@@ -1,0 +1,25 @@
+<% const d = t(doc); %>
+<%- include('partials/top', { title: d.title, description: d.lede }) %>
+
+<header class="phero">
+  <a class="back" href="<%= u('/') %>"><span class="arr">←</span> <%= config.brand.name %></a>
+  <h1 class="split" data-split><%= d.title %></h1>
+  <p class="lede reveal"><%= d.lede %></p>
+</header>
+
+<div class="legal-grid">
+  <aside class="legal-toc">
+    <% d.sections.forEach((s, i) => { %>
+      <a href="#s<%= i + 1 %>"><%= String(i + 1).padStart(2, '0') %> · <%= s.h %></a>
+    <% }) %>
+  </aside>
+  <article class="prose">
+    <% d.sections.forEach((s, i) => { %>
+      <h2 id="s<%= i + 1 %>"><%= s.h %></h2>
+      <% for (const p of s.p) { %><p><%= p %></p><% } %>
+    <% }) %>
+    <p class="updated"><%= t('legal.updated', { date: '1 December ' + config.brand.year }) %></p>
+  </article>
+</div>
+
+<%- include('partials/bottom') %>

@@ -1,0 +1,21 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Ananya and Kabir//Wedding//EN
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:ananya-kabir-jaipur-12122027@invitation.local
+DTSTAMP:20261217T100000Z
+DTSTART:20271212T120000Z
+DTEND:20271212T182900Z
+SUMMARY:Ananya & Kabir | Shubh Vivah
+LOCATION:Rambagh Palace\, Bhawani Singh Road\, Jaipur\, Rajasthan 302005
+DESCRIPTION:Baraat 5:30 pm IST. Jaimala 7 pm. Pheras 9:30 pm.
+URL:https://papertheater.studio/examples/
+ ananya-kabir/full/
+BEGIN:VALARM
+TRIGGER:-P1D
+ACTION:DISPLAY
+DESCRIPTION:Ananya and Kabir get married tomorrow
+END:VALARM
+END:VEVENT
+END:VCALENDAR

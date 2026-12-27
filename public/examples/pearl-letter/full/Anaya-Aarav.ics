@@ -1,0 +1,17 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Anaya and Aarav//Jaipur Wedding//EN
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+SUMMARY:Anaya & Aarav’s wedding
+DTSTART:20271218T043000Z
+DTEND:20271218T173000Z
+DTSTAMP:20261227T090442Z
+UID:07b8a7e4-8889-4da5-848d-6dc3bc165a07@jaipur-wedding.local
+DESCRIPTION:Saturday\, 18 December 2027 · Jaipur (IST)\n\n10:00  Mehendi
+ \n12:30  Haldi\n16:30  Baraat\n17:30  Varmala\n18:30  Saat phere\n20:00  R
+ eception\n\nThe reception ends at 23:00.
+LOCATION:Rambagh Palace\, Bhawani Singh Road\, Jaipur\, Rajasthan 302005\,
+  India
+END:VEVENT
+END:VCALENDAR

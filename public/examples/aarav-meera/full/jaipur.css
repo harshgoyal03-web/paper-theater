@@ -1,0 +1,443 @@
+/* The invitation retains its sage, ivory and antique gold palette. */
+body {
+  --ink: #32472f;
+  --golden: #936930;
+  --paper: #fbf6eb;
+}
+body:has(dialog[open]) {
+  overflow: hidden;
+}
+#hero {
+  min-height: 100svh;
+}
+#hero #names {
+  top: -3rem;
+}
+#names [data-couple-name] {
+  font-size: clamp(62px, 10vw, 108px);
+  line-height: 1.1;
+}
+#names [data-couple-subtext] {
+  font-size: clamp(14px, 1.3vw, 18px);
+  margin-top: 5px;
+  margin-bottom: 0;
+  filter: none;
+  text-shadow: 0 1px 5px #fffe;
+}
+#names [data-invitation-message] {
+  font-size: clamp(24px, 3.5vw, 36px);
+}
+#names [data-couple-amp] {
+  margin: 10px 0;
+}
+#hero.revealed #scroll-cue {
+  pointer-events: auto;
+  cursor: pointer;
+}
+#hero #scroll-cue {
+  bottom: 66px;
+  width: max-content;
+  margin: auto;
+}
+#guest-card {
+  position: absolute;
+  bottom: 10%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: 80%;
+  padding: 11px 30px 12px;
+  border: 1px solid #b7a36f;
+  outline: 1px solid #f5edd1;
+  outline-offset: 3px;
+  text-align: center;
+  background: linear-gradient(115deg, #e7d9bb, #fff6e4, #e7d9bb);
+  color: #445135;
+  pointer-events: none;
+  z-index: 5;
+  box-shadow: 0 8px 34px #20150845;
+  transition:
+    opacity 0.45s,
+    translate 0.45s;
+}
+#guest-card small,
+.eyebrow {
+  font:
+    600 12px/1.6 "Lora",
+    serif;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+}
+#guest-card strong {
+  font:
+    600 clamp(21px, 3.5vw, 32px)/1.15 "Cormorant Garamond",
+    serif;
+  display: block;
+  overflow-wrap: anywhere;
+}
+.playing-intro #guest-card {
+  opacity: 0;
+  translate: 0 10px;
+}
+#invite,
+#guide,
+#sound,
+#auto {
+  box-shadow: 0 3px 16px #3c2e192b;
+  backdrop-filter: blur(12px);
+}
+#sound,
+#auto {
+  border-radius: 50%;
+  width: 42px;
+  height: 42px;
+}
+.floating {
+  position: fixed;
+  bottom: max(16px, env(safe-area-inset-bottom));
+  z-index: 58;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 0 18px;
+  border-radius: 30px;
+  color: var(--ink);
+  background: #fffbf0f2;
+  border: 1px solid #ac966876;
+  font:
+    600 14px/1.4 "Lora",
+    serif;
+  transition: transform 0.2s;
+}
+#invite {
+  right: 16px;
+}
+#guide {
+  left: 16px;
+}
+.floating:hover {
+  transform: translateY(-2px);
+}
+#petals {
+  pointer-events: none;
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  z-index: 49;
+}
+#petals i {
+  position: absolute;
+  top: -12px;
+  width: 10px;
+  height: 15px;
+  box-shadow: inset 2px 2px 4px #fff4;
+  border-radius: 90% 10% 75% 15%;
+  opacity: 0;
+}
+#welcome {
+  padding-top: 80px;
+  padding-bottom: 78px;
+}
+.portrait {
+  margin: 0 auto 32px;
+  max-width: 440px;
+  position: relative;
+  isolation: isolate;
+}
+.portrait img {
+  object-fit: cover;
+  width: 100%;
+  aspect-ratio: 1.26;
+  height: auto;
+  border-radius: 48% 48% 5px 5px;
+  outline: 1px solid #a47b3d;
+  outline-offset: 6px;
+  box-shadow: 0 16px 34px #76451d29;
+}
+#dear {
+  font:
+    400 36px/1.25 "Dancing Script",
+    cursive;
+  overflow-wrap: anywhere;
+  margin-bottom: 36px;
+  color: var(--ink);
+}
+.eyebrow {
+  color: #75552d;
+  margin: 0 auto 18px;
+  text-align: center;
+}
+.album-title {
+  font:
+    400 clamp(36px, 5vw, 48px)/1.2 "Dancing Script",
+    cursive;
+  color: #4a5c3d;
+  text-align: center;
+}
+#dots span {
+  position: relative;
+}
+#dots span:before {
+  content: "";
+  position: absolute;
+  inset: -11px -4px;
+}
+#reveal-date,
+.area-link,
+.download {
+  font-size: 14px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  color: #49613c;
+  display: block;
+  text-align: center;
+  margin: 15px auto 0;
+}
+.area-link {
+  margin: 18px auto;
+}
+#date.uncovered #reveal-date {
+  display: none;
+}
+#date canvas:focus-visible {
+  outline: 2px solid #aa8645;
+}
+#program .details,
+#pre-wedding .details {
+  font-size: 15px;
+  color: #606c50;
+  margin-top: 5px;
+}
+#rsvp .reply-note,
+.sample-note,
+.disclaimer {
+  font-size: 13px;
+  line-height: 1.55;
+  text-align: center;
+  color: #626b53;
+}
+.sample-note {
+  margin: 1rem auto 4rem;
+  max-width: 320px;
+}
+#rsvp form {
+  position: relative;
+  z-index: 1;
+}
+dialog {
+  padding: 0;
+  border: 0;
+  border-radius: 18px;
+  margin: auto;
+  max-height: 90svh;
+  width: min(410px, 92vw);
+  max-width: 92vw;
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: 0 24px 80px #22170652;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+dialog::backdrop {
+  background: #1925129c;
+  backdrop-filter: blur(5px);
+}
+dialog[open] {
+  animation: arrive 0.3s ease-out;
+}
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+dialog .dismiss {
+  position: absolute;
+  right: 12px;
+  top: 12px;
+  width: 36px;
+  height: 36px;
+  font: 24px/1 Georgia;
+  border-radius: 50%;
+  background: #fffff6ed;
+  color: #223b23;
+  z-index: 1;
+}
+dialog .inside {
+  padding: 22px 24px 20px;
+}
+dialog .eyebrow {
+  font-size: 11px;
+  margin-bottom: 6px;
+}
+dialog h2 {
+  font:
+    400 40px/1.25 "Great Vibes",
+    cursive;
+  text-align: center;
+  margin-bottom: 14px;
+}
+dialog img {
+  width: 100%;
+  max-height: 29svh;
+  object-fit: cover;
+}
+dialog label {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+dialog small {
+  font-weight: 400;
+}
+dialog input {
+  display: block;
+  background: #fffdf7;
+  width: 100%;
+  border: 1px solid #b9ac8a99;
+  border-radius: 8px;
+  padding: 10px 12px;
+  color: var(--ink);
+  font:
+    16px/1.4 Lora,
+    serif;
+}
+dialog #salutation {
+  font:
+    italic 500 19px/1.24 "Cormorant Garamond",
+    serif;
+  margin: 14px 0;
+  overflow-wrap: anywhere;
+}
+dialog #personal-link {
+  font: 13px/1.3 system-ui;
+  color: #565d4c;
+  text-overflow: ellipsis;
+}
+.sharing {
+  display: flex;
+  gap: 8px;
+  margin: 12px auto 0;
+}
+dialog .green,
+dialog #copy {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px 10px;
+  text-align: center;
+  min-height: 44px;
+  border: 1px solid #40583b;
+  color: #fffdf6;
+  background: #40583b;
+  border-radius: 9px;
+  font-size: 14px;
+  font-weight: 600;
+  flex: 1;
+}
+dialog #copy {
+  background: none;
+  color: #40583b;
+  flex: 0 0 32%;
+}
+dialog #wa {
+  background: #196344;
+  border-color: #196344;
+}
+.disclaimer {
+  font-size: 12px;
+  margin-top: 14px;
+}
+#menu nav {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  margin-bottom: 20px;
+}
+#menu nav button {
+  border-bottom: 1px solid #a887564f;
+  padding: 10px 3px;
+  font-size: 14px;
+  min-height: 44px;
+}
+#menu nav button:hover {
+  background: #ece5d5;
+}
+#menu .green {
+  width: 100%;
+}
+@media (min-aspect-ratio: 1/1) {
+  #hero #names {
+    top: -15px;
+  }
+  #hero [data-couple-name] {
+    font-size: clamp(54px, 11vh, 100px);
+  }
+  #hero #scroll-cue {
+    bottom: 4vh;
+  }
+  #hero #guest-card {
+    bottom: 9%;
+    left: 16%;
+    max-width: 26%;
+    padding: 10px 18px;
+  }
+}
+@media (max-height: 670px) {
+  #hero #names {
+    top: -15px;
+  }
+  #names > div:first-child,
+  #names > div.my-3 {
+    display: none;
+  }
+  #hero [data-couple-name] {
+    font-size: clamp(36px, 9vh, 64px);
+  }
+  #hero #scroll-cue {
+    bottom: 25px;
+    gap: 1px;
+  }
+  #names [data-couple-amp] {
+    margin: 4px 0;
+  }
+  #guest-card {
+    bottom: 14%;
+  }
+}
+@media (max-height: 470px) {
+  #hero #scroll-cue {
+    display: none;
+  }
+  #names [data-couple-subtext] {
+    font-size: 12px;
+    margin: 0;
+  }
+  #names [data-invitation-message] {
+    margin: 0;
+    font-size: 18px;
+  }
+  #hero #names {
+    top: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .appear,
+  .slide {
+    transition: none !important;
+  }
+  #scroll-cue,
+  #date h2 {
+    animation: none !important;
+  }
+  #hero.revealed #scroll-cue {
+    opacity: 1;
+  }
+}

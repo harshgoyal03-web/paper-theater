@@ -1,0 +1,11 @@
+<%- include('partials/top', { title: config.brand.name }) %>
+<section class="nf">
+  <div>
+    <div class="code"><%= config.brand.name %></div>
+    <h1 class="split" data-split><%= t('invite.closed') %></h1>
+    <div style="margin-top:24px">
+      <a class="btn btn-ghost" href="<%= u('/') %>"><%= t('notFound.home') %></a>
+    </div>
+  </div>
+</section>
+<%- include('partials/bottom') %>

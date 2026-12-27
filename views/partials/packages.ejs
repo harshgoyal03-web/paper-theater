@@ -1,0 +1,23 @@
+<section class="sec alt" id="formats">
+  <div class="wrap">
+    <div class="sec-head">
+      <div>
+        <span class="idx reveal"><%= t('packages.index') %></span>
+        <h2 class="split" data-split><%= t('packages.title') %></h2>
+      </div>
+      <p class="reveal"><%= t('packages.lede') %></p>
+    </div>
+    <div class="tier-grid">
+      <% ['opening', 'invitation', 'custom'].forEach((k, i) => { const p = t('packages.' + k); %>
+        <div id="<%= k %>" class="tcard reveal<%= k === 'invitation' ? ' feat' : '' %>" style="--d:<%= i * .12 %>s">
+          <span class="tlabel"><%= p.label %></span>
+          <h3><%= p.name %></h3>
+          <div class="tprice"><bdi dir="ltr"><%= money(config.packages[k].price) %></bdi></div>
+          <p class="tshort"><%= p.short %></p>
+          <ul class="tlist"><% for (const it of p.items) { %><li><%= it %></li><% } %></ul>
+          <a class="tbtn" href="<%= u('/?package=' + k + '#catalog') %>"><%= t('packages.choose') %> <span class="arr">→</span></a>
+        </div>
+      <% }) %>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,198 @@
+<%
+  const isSoon = d && d.status === 'soon';
+  const initPkg = selectedPlan;
+  const occInit = d.occ;
+  const pageTitle = d.name + ' — ' + t('order.title');
+  const pkgCatalog = Object.fromEntries(Object.entries(config.packages).map(([key, plan]) => {
+    const { name, items } = t('packages.' + key);
+    return [key, { name, items, price: plan.price }];
+  }));
+%>
+<%- include('partials/top', { title: pageTitle, extraCss: '/css/order.css' }) %>
+
+<div class="ord-wrap" id="orderApp"
+  data-design="<%= d.slug %>"
+  data-design-name="<%= d.name %>"
+  data-soon="<%= isSoon ? '1' : '0' %>"
+  data-lang="<%= lang %>"
+  data-currency="<%= config.currency.symbol %>"
+  data-wa-base="https://wa.me/<%= config.whatsapp %>"
+  data-brand="<%= config.brand.name %>"
+  data-pkgs="<%= JSON.stringify(pkgCatalog) %>">
+
+  <div>
+    <header class="ord-head">
+      <a class="back" href="<%= d ? u('/designs/' + d.slug + '/?package=' + initPkg) : u('/#catalog') %>"><span class="arr">←</span> <%= d ? d.name : t('catalogue.title') %></a>
+      <h1 class="split" data-split><%= t('order.title') %></h1>
+      <p><%= t('order.lede') %></p>
+    </header>
+
+    <div class="ord-steps" aria-label="Steps">
+      <span class="ord-step-pill on" data-step-pill="1"><b>1</b><%= t('order.step1') %></span>
+      <span class="ord-step-pill" data-step-pill="2"><b>2</b><%= t('order.step2') %></span>
+      <span class="ord-step-pill" data-step-pill="3"><b>3</b><%= t('order.step3') %></span>
+    </div>
+
+    <% if (isSoon) { %>
+      <div class="soon-banner"><span class="pulse"></span><%= t('order.soonNotice') %></div>
+    <% } %>
+
+    <% if (d) { %>
+      <div class="ord-design-bar">
+        <div class="ord-thumb">
+          <% if (d.media.cover) { %>
+            <img src="<%= d.media.cover %>" alt="<%= d.name %>">
+          <% } else { %>
+            <%- include('partials/placeholder', { label: '', ratio: '' }) %>
+          <% } %>
+        </div>
+        <div class="ord-dmeta">
+          <span class="kick"><%= t('order.yourDesign') %> · <%= t('common.' + d.occ) %></span>
+          <strong><%= d.name %></strong>
+          <a href="<%= u('/demo/' + d.slug + '/') %>" target="_blank" rel="noopener"><%= t('common.viewDemo') %></a>
+        </div>
+      </div>
+    <% } %>
+
+    <form id="orderForm" novalidate>
+      <!-- 1 · Package -->
+      <section class="ord-sec" id="stepOptions">
+        <h2><%= t('order.choosePackage') %></h2>
+        <div class="opt-stack">
+          <% Object.keys(pkgCatalog).forEach((k) => { const p = t('packages.' + k); const active = k === initPkg; %>
+            <label class="opt-card<%= active ? ' on' : '' %>" data-pkg-card="<%= k %>">
+              <input type="radio" name="package" value="<%= k %>" <%= active ? 'checked' : '' %>>
+              <span class="opt-dot"></span>
+              <span>
+                <span class="opt-t"><%= p.name %></span>
+                <span class="opt-d"><%= p.short %></span>
+              </span>
+              <bdi class="opt-p" dir="ltr"><%= money(config.packages[k].price) %></bdi>
+            </label>
+          <% }) %>
+        </div>
+      </section>
+
+      <section class="signature-note" id="signatureNote" <%= initPkg === 'custom' ? '' : 'hidden' %>>
+        <h3><label for="fBrief"><%= t('order.brief') %></label></h3>
+        <p>Choose as many as you like. We’ll confirm what fits <%= d.name %> and share a preview before you pay.</p>
+        <div class="change-choices">
+          <% for (const [key, label] of [['logo','My logo or monogram'],['page','A personal page'],['other','Another request']]) { %>
+            <label><input type="checkbox" name="<%= key %>" value="<%= label %>"> <%= label %></label>
+          <% } %>
+        </div>
+        <textarea id="fBrief" name="brief" class="input" maxlength="1800" placeholder="<%= t('order.briefHint') %>"></textarea>
+        <small>Share your files on WhatsApp. Guest replies and your private guest list are included.</small>
+      </section>
+
+      <!-- 3D Opening colour & preview -->
+      <section class="ord-sec">
+        <h2><%= t('order.colourQ') %></h2>
+        <p class="sub"><%= t('order.colourHint') %></p>
+        <input type="text" name="colour" class="input" maxlength="120" placeholder="Burgundy, ivory & gold…">
+        <% if (d) { %>
+        <details class="opening-preview-box">
+          <summary><span><%= t('order.watchOpening') %></span><span>▾</span></summary>
+          <p class="hint" style="padding:0 16px 10px"><%= t('order.watchOpeningD') %></p>
+          <div class="opening-preview-media">
+            <% if (d.example || d.media.opening || d.media.video) { %>
+              <%- include('partials/opening-film',{d,hero:false}) %>
+            <% } else { %>
+              <%- include('partials/placeholder', { label: d.name, ratio: '3D · 9:16' }) %>
+            <% } %>
+          </div>
+        </details>
+        <% } %>
+      </section>
+
+      <!-- 2 · Names and contact -->
+      <section class="ord-sec" id="stepDetails">
+        <h2><%= t('order.namesTitle') %></h2>
+        <p class="sub"><%= t('order.initialsHint') %></p>
+        <div class="ord-fields">
+          <div class="field">
+            <label for="fNameA"><span data-label-a><%= occInit === 'birthday' ? t('order.celebrant') : t('order.bride') %></span> *</label>
+            <input id="fNameA" name="nameA" type="text" class="input" required maxlength="60"
+              data-wedding-label="<%= t('order.bride') %>" data-birthday-label="<%= t('order.celebrant') %>">
+          </div>
+          <div class="field" data-partner-wrap <%= occInit === 'birthday' ? 'hidden' : '' %>>
+            <label for="fNameB"><%= t('order.groom') %></label>
+            <input id="fNameB" name="nameB" type="text" class="input" maxlength="60">
+          </div>
+          <div class="field" data-age-wrap <%= occInit === 'wedding' ? 'hidden' : '' %>>
+            <label for="fAge"><%= t('order.age') %></label>
+            <input id="fAge" name="age" type="number" min="1" max="120" class="input">
+          </div>
+          <div class="field">
+            <label for="fDate"><%= t('order.date') %></label>
+            <input id="fDate" name="date" type="date" class="input">
+          </div>
+          <div class="field">
+            <label for="fWhatsapp"><%= t('order.whatsapp') %> *</label>
+            <input id="fWhatsapp" name="whatsapp" type="tel" class="input" required placeholder="+91 98765 43210">
+            <span class="hint"><%= t('order.whatsappHint') %></span>
+          </div>
+          <div class="field">
+            <label for="fEmail"><%= t('order.email') %></label>
+            <input id="fEmail" name="email" type="email" class="input" placeholder="you@example.com">
+          </div>
+          <div class="field">
+            <label for="fInsta"><%= t('order.instagram') %></label>
+            <input id="fInsta" name="instagram" type="text" class="input" placeholder="@username">
+          </div>
+        </div>
+        <p class="hint" style="margin-top:12px"><%= t('order.afterNote') %></p>
+      </section>
+
+      <!-- 3 · Review & send on WhatsApp -->
+      <section class="ord-sec" id="stepReview">
+        <h2><%= t('order.reviewTitle') %></h2>
+        <p class="sub"><%= t('order.reviewLede') %></p>
+        <div id="ordError" class="ord-error" hidden></div>
+        <div style="display:flex;flex-direction:column;gap:10px;margin-top:14px">
+          <button type="submit" class="btn btn-red btn-block" id="ordSubmit"
+            data-send-label="<%= isSoon ? t('common.notify') + ' ↗' : t('order.send') + ' ↗' %>"
+            data-sending-label="<%= t('order.sending') %>">
+            <%= isSoon ? t('common.notify') + ' ↗' : t('order.send') + ' ↗' %>
+          </button>
+        </div>
+      </section>
+    </form>
+  </div>
+
+  <!-- Sticky right-hand summary -->
+  <aside class="sum-card" id="sumCard">
+    <div class="sum-head">
+      <span><%= t('order.summary') %></span>
+      <span>WhatsApp</span>
+    </div>
+    <div class="sum-design">
+      <strong><%= d.name %></strong>
+      <em id="sumOcc"><%= t('common.' + occInit) %></em>
+    </div>
+    <div class="sum-rows">
+      <div><span id="sumPkgName"><%= pkgCatalog[initPkg].name %></span><b id="sumBase"><bdi dir="ltr"><%= money(pkgCatalog[initPkg].price) %></bdi></b></div>
+    </div>
+    <div class="sum-total">
+      <span><%= t('common.total') %></span>
+      <strong id="sumTotal" aria-live="polite"><bdi dir="ltr"><%= money(pkgCatalog[initPkg].price) %></bdi></strong>
+    </div>
+    <ul class="sum-inc" id="sumInc">
+      <% for (const it of pkgCatalog[initPkg].items) { %><li><%= it %></li><% } %>
+    </ul>
+    <div class="sum-wa-note"><i></i><span><%= t('order.secure') %></span></div>
+  </aside>
+</div>
+
+<!-- Persistent bottom bar -->
+<div class="ord-bar">
+  <a class="ord-bar-tot" href="#sumCard">
+    <span><%= t('common.total') %> ↑</span>
+    <strong id="mobileTotal"><bdi dir="ltr"><%= money(pkgCatalog[initPkg].price) %></bdi></strong>
+  </a>
+  <div class="ord-bar-act">
+    <button type="button" class="btn btn-red" id="mobileSubmitBtn"><%= isSoon ? t('common.notify') : lang === 'en' ? 'Send via WhatsApp' : t('order.send') %> ↗</button>
+  </div>
+</div>
+
+<%- include('partials/bottom', { extraJs: '/js/order.js' }) %>

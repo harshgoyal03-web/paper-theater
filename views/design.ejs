@@ -1,0 +1,128 @@
+<%
+  const moodText = t('designs.' + d.slug) !== 'designs.' + d.slug ? t('designs.' + d.slug) : d.mood;
+  const productData = JSON.stringify({
+    slug: d.slug,
+    name: d.name,
+    mood: moodText,
+    occLabel: t('common.' + d.occ),
+    status: d.status,
+    statusLabel: d.status === 'soon' ? t('common.soon') : t('common.template'),
+    priceLabel: money(config.packages[selectedPlan].price),
+    detailUrl: u('/designs/' + d.slug + '/'),
+    preview: d.example?.preview, webm:d.example?.webm, demoUrl: d.example?.url || u('/demo/' + d.slug + '/'),
+    ctaUrl: d.status === 'live' ? u('/order/' + d.slug + '/?package=' + selectedPlan) : wa('notify', { design: d.name }),
+    ctaLabel: d.status === 'live' ? t('common.create') : t('common.notify'),
+    cover: d.media.cover || '',
+    video: d.media.video || '',
+    opening: d.example?.opening || d.media.opening || '',
+  });
+%>
+<%- include('partials/top', { title: d.name, description: moodText }) %>
+
+<section class="pdp-hero">
+  <div class="pdp-media-col reveal">
+    <div class="pdp-frame" data-pdp-pane="cover">
+      <span class="badge" style="color:white;position:absolute;top:12px;left:12px;z-index:2;border:1px solid var(--line);border-radius:40px;padding:4px 10px;font-size:.6rem;text-transform:uppercase;letter-spacing:.14em;background:#1c1815cc"><%= t('common.animated') %></span>
+      <% if (d.example || d.media.opening || d.media.video) { %>
+        <%- include('partials/opening-film',{d,hero:false}) %>
+      <% } else if (d.media.cover) { %>
+        <img src="<%= d.media.cover %>" alt="<%= d.name %>">
+      <% } else { %>
+        <%- include('partials/stationery', { d }) %>
+      <% } %>
+    </div>
+    <div class="pdp-frame" data-pdp-pane="live" hidden>
+      <iframe class="scaled-site" title="<%= d.name %> live example" data-src="<%= d.example?.preview || u('/demo/' + d.slug + '/?embed=1&skip=1') %>"></iframe>
+    </div>
+    <div class="pdp-tabs">
+      <button type="button" class="on" data-pdp-tab="cover">01 · Cover / 3D</button>
+      <button type="button" data-pdp-tab="live">02 · Live Invitation</button>
+      <button type="button" data-expand-btn data-product="<%= productData %>">↗ Dual View</button>
+    </div>
+  </div>
+
+  <div class="pdp-info">
+    <a class="back" href="<%= u('/collections/' + d.occ + '/') %>"><span class="arr">←</span> <%= t('common.' + d.occ) %></a>
+    <h1 class="split" data-split><%= d.name %></h1>
+    <div class="pdp-meta-row reveal">
+      <span class="pdp-pill<%= d.status === 'soon' ? ' soon' : '' %>"><%= d.status === 'soon' ? t('common.soon') : t('common.template') %></span>
+      <span class="pdp-from"><%= t('common.from') %> <bdi dir="ltr"><%= money(config.packages.opening.price) %></bdi></span>
+    </div>
+    <p class="pdp-lede reveal"><%= moodText %>. <%= t('catalogue.lede') %></p>
+    <% if(d.example){ %><a class="btn btn-ghost" href="<%= d.example.url %>">Open full invitation →</a><% } %>
+    <p class="pdp-note reveal"><%= t('common.coverNote') %></p>
+
+    <% if (d.status === 'soon') { %>
+      <div class="pdp-soon-card reveal">
+        <strong><%= t('design.soonTitle') %></strong>
+        <p><%= t('design.soonText') %></p>
+      </div>
+    <% } %>
+
+    <div class="pdp-actions reveal">
+      <% if (d.status === 'live') { %>
+        <a class="btn btn-red" href="<%= u('/order/' + d.slug + '/?package=' + selectedPlan) %>"><%= t('common.create') %></a>
+      <% } else { %>
+        <a class="btn btn-red" href="<%= wa('notify', { design: d.name }) %>" target="_blank" rel="noopener" data-lead="notify" data-design="<%= d.slug %>"><%= t('common.notify') %> ↗</a>
+        <a class="btn btn-ghost" href="<%= u('/order/' + d.slug + '/?package=' + selectedPlan) %>"><%= t('common.create') %> →</a>
+      <% } %>
+        </div>
+
+    <ul class="pdp-prices reveal">
+      <% for (const line of t('design.priceList').split('|')) { %><li><%= line %></li><% } %>
+    </ul>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="wrap">
+    <div class="sec-head">
+      <div>
+        <span class="idx reveal">01 — 06</span>
+        <h2 class="split" data-split><%= t('design.inside') %></h2>
+      </div>
+    </div>
+    <div class="inside-grid">
+      <% t('design.features').forEach((f, i) => { %>
+        <div class="inside-item reveal" style="--d:<%= (i % 3) * .08 %>s">
+          <span class="n"><%= String(i + 1).padStart(2, '0') %></span>
+          <h3><%= f.t %></h3>
+          <p><%= f.d %></p>
+        </div>
+      <% }) %>
+    </div>
+  </div>
+</section>
+
+<section class="sec alt">
+  <div class="wrap">
+    <div class="sec-head">
+      <div>
+        <h2 class="split" data-split><%= t('design.fill') %></h2>
+      </div>
+      <p class="reveal"><%= t('design.fillLede') %></p>
+    </div>
+    <ul class="fill-list">
+      <% t('design.fillItems').forEach((it, i) => { %>
+        <li class="reveal" style="--d:<%= (i % 3) * .06 %>s"><%= it %></li>
+      <% }) %>
+    </ul>
+  </div>
+</section>
+
+<% if (related && related.length) { %>
+<section class="cat2">
+  <div class="cat2-head">
+    <div>
+      <span class="chap reveal"><%= t('common.' + d.occ) %></span>
+      <h2 class="split" data-split><%= t('design.related') %></h2>
+    </div>
+  </div>
+  <div class="mag" id="mag">
+    <% related.forEach((r, i) => { %><%- include('partials/card', { d: r, i }) %><% }) %>
+  </div>
+</section>
+<% } %>
+
+<%- include('partials/cta') %>
+<%- include('partials/bottom') %>

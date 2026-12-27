@@ -1,0 +1,50 @@
+<%
+  const moodText = t('designs.' + d.slug) !== 'designs.' + d.slug ? t('designs.' + d.slug) : d.mood;
+  const detail = u('/designs/'+d.slug+'/?package='+selectedPlan);
+  const order = u('/order/'+d.slug+'/?package='+selectedPlan);
+  const data = JSON.stringify({
+    name:d.name,mood:moodText,occLabel:d.occ==='wedding'?'Wedding invitation':'Birthday invitation',
+    status:d.status,statusLabel:d.status==='soon'?t('common.soon'):'Personalised for you',
+    priceLabel:money(config.packages[selectedPlan].price),detailUrl:detail,
+    demoUrl:d.example?.url || u('/demo/'+d.slug+'/'), preview:d.example?.preview,
+    ctaUrl:d.status==='live'?order:wa('notify',{design:d.name}),
+    ctaLabel:d.status==='live'?'Choose this design ↗':t('common.notify'),
+    cover:d.media.cover,video:d.media.video,opening:d.example?.opening || d.media.opening,
+    webm:d.example?.webm
+  });
+%>
+<article class="mag-card" data-occ="<%= d.occ %>" data-slug="<%= d.slug %>" data-product="<%= data %>">
+  <button type="button" class="display-case" data-expand-btn aria-label="Preview invitation: <%= d.name %>">
+    <% if(d.isNew || d.slug==='ananya-kabir'){ %><span class="featured"><%= d.isNew?t('common.new'):'Studio favourite' %></span><% } %>
+    <span class="model-phone" aria-hidden="true">
+      <% if(d.example || d.media.video){ %>
+        <video class="dmedia" muted loop playsinline preload="none" poster="<%= d.media.cover %>">
+          <% if(d.example){ %>
+            <source src="/examples/<%= d.slug %>/preview.mp4" type="video/mp4">
+            <source src="/examples/<%= d.slug %>/preview.webm" type="video/webm">
+          <% } else { %>
+            <source src="<%= d.media.video %>">
+          <% } %>
+        </video>
+        <% if(d.example){ %><span class="signature-names"><%= d.name %></span><% } %>
+      <% } else if(d.media.cover){ %>
+        <img class="dmedia" src="<%= d.media.cover %>" alt="" loading="lazy">
+      <% } else { %>
+        <%- include('stationery',{d}) %>
+      <% } %>
+    </span>
+    <i class="personal">Personalised for you</i><small>Paper Theater</small>
+    <span class="zoom-arrow" aria-hidden="true">↗</span>
+  </button>
+  <% if(d.example || d.media.video){ %>
+    <button type="button" class="film-toggle" aria-label="Play preview for <%= d.name %>" data-name="<%= d.name %>"></button>
+  <% } %>
+  <div class="cap">
+    <button class="nm" data-expand-btn><%= d.name %></button>
+    <span class="pr"><%= selectedPlan === 'custom' ? 'Signature' : selectedPlan === 'opening' ? '3D Opening' : 'Website' %> · <%= money(config.packages[selectedPlan].price) %></span>
+  </div>
+  <p class="mood"><%= moodText %></p>
+  <div class="sub"><span><%= d.occ==='wedding'?'Wedding invitation':'Birthday invitation' %></span><% if(d.status==='soon'){ %><span><%= t('common.soon') %></span><% } %></div>
+  <% if(d.example){ %><a href="<%= d.example.url %>" style="display:inline-block;padding:10px 0;text-decoration:underline;text-underline-offset:4px">Open full invitation →</a><% } %>
+  <a class="order" href="<%= d.status==='live'?order:detail %>">Choose this design <span>↗</span></a>
+</article>

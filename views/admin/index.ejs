@@ -1,0 +1,391 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Admin — <%= config.brand.name %></title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="/img/favicon.svg?v=stage1" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/admin.css?v=1">
+</head>
+<body>
+<header class="adm-top">
+  <div class="adm-brand">
+    <a href="/admin"><%= config.brand.name %></a>
+    <span>Studio Back-office</span>
+  </div>
+  <nav class="adm-nav">
+    <a href="#backups">Data &amp; Backups</a>
+    <a href="#orders">Orders (<%= Object.values(counts).reduce((a, b) => a + b, 0) %>)</a>
+    <a href="#designs">Catalogue (<%= designs.length %>)</a>
+    <a href="#leads">WhatsApp Leads</a>
+    <a href="/en/" target="_blank" rel="noopener">Open Site ↗</a>
+    <form method="post" action="/admin/logout" style="display:inline"><input type="hidden" name="csrf" value="<%= csrfToken %>"><button type="submit" class="adm-btn">Log out</button></form>
+  </nav>
+</header>
+
+<main class="adm-wrap">
+  <% if (error) { %>
+    <div style="margin-bottom:18px;padding:12px 16px;border:1px solid #d45d70;background:#45151e;color:#ffd7dd;font-size:.9rem;border-radius:4px;display:flex;justify-content:space-between;align-items:center;gap:12px">
+      <span><%= error %></span>
+      <a href="/admin<%= status ? '?status=' + status : '' %>" style="color:#ffd7dd;text-decoration:underline;font-size:.82rem">Dismiss</a>
+    </div>
+  <% } %>
+  <% if (notice) { %>
+    <div style="margin-bottom:18px;padding:12px 16px;border:1px solid #4c9a6e;background:#133222;color:#d6f5e3;font-size:.9rem;border-radius:4px;display:flex;justify-content:space-between;align-items:center;gap:12px">
+      <span><%= notice %></span>
+      <a href="/admin<%= status ? '?status=' + status : '' %>" style="color:#d6f5e3;text-decoration:underline;font-size:.82rem">Dismiss</a>
+    </div>
+  <% } %>
+
+  <!-- 0. BUSINESS SNAPSHOT & BACKUPS -->
+  <section id="backups" style="margin-bottom:28px">
+    <div class="adm-sec-head">
+      <div>
+        <h2>Data &amp; Backups</h2>
+        <p style="font-size:.86rem;color:var(--aash)">All customer orders, guest RSVPs, and WhatsApp clicks are saved safely in one database. Download spreadsheets anytime to open in Excel or Google Sheets.</p>
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:16px">
+      <div class="ord-item" style="padding:14px 16px"><small style="color:var(--aash);display:block;font-size:.74rem;text-transform:uppercase;letter-spacing:.12em">Total Orders</small><strong style="font-size:1.5rem"><%= stats.totalOrders %></strong></div>
+      <div class="ord-item" style="padding:14px 16px"><small style="color:var(--aash);display:block;font-size:.74rem;text-transform:uppercase;letter-spacing:.12em">Confirmed Revenue</small><strong style="font-size:1.5rem"><%= money(stats.paidRevenue) %></strong></div>
+      <div class="ord-item" style="padding:14px 16px"><small style="color:var(--aash);display:block;font-size:.74rem;text-transform:uppercase;letter-spacing:.12em">Guest RSVPs</small><strong style="font-size:1.5rem"><%= stats.totalRsvps %></strong></div>
+      <div class="ord-item" style="padding:14px 16px"><small style="color:var(--aash);display:block;font-size:.74rem;text-transform:uppercase;letter-spacing:.12em">WhatsApp Clicks</small><strong style="font-size:1.5rem"><%= stats.totalLeads %></strong></div>
+    </div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px">
+      <a class="adm-btn" href="/admin/export/orders.csv">Download Orders (CSV) ↓</a>
+      <a class="adm-btn" href="/admin/export/rsvps.csv">Download All RSVPs (CSV) ↓</a>
+      <a class="adm-btn" href="/admin/export/leads.csv">Download WhatsApp Leads (CSV) ↓</a>
+      <a class="adm-btn wine" href="/admin/export/backup.db">Download Full Backup (.db) ↓</a>
+    </div>
+    <details class="ord-item" style="padding:14px 16px">
+      <summary style="cursor:pointer;font-weight:600;font-size:.9rem">Quick guide: how to use your data (non-technical)</summary>
+      <div style="margin-top:10px;font-size:.86rem;color:var(--aash);display:grid;gap:6px;line-height:1.55">
+        <p><b style="color:#fff">1. Orders CSV:</b> Your customer list (names, phone numbers, event date, package, price, status). Use this for follow-ups, repeat festival/anniversary offers, and bookkeeping.</p>
+        <p><b style="color:#fff">2. Guest RSVPs CSV:</b> All guest replies across events. Each couple can already download their own event's replies from their private dashboard link.</p>
+        <p><b style="color:#fff">3. WhatsApp Leads CSV:</b> Shows which designs get the most "Notify me" clicks so you know which Coming Soon designs to finish first.</p>
+        <p><b style="color:#fff">4. Full Backup (.db):</b> Save this file privately. It includes orders, access links, replies, leads, catalogue settings and uploaded invitation files. Keep the storefront code and demo designs separately.</p>
+        <p><b style="color:#fff">5. Why no customer login page right now?</b> Each paying client gets a private, unguessable link straight on WhatsApp — no passwords to forget or support emails to handle. You can add customer accounts later once order volume grows.</p>
+      </div>
+    </details>
+  </section>
+
+  <!-- 0.5 QUICK CLIENT LINK GENERATOR (ADMIN ONLY) -->
+  <section id="link-generator" style="margin-bottom:28px">
+    <div class="adm-sec-head">
+      <div>
+        <h2>Generate Client RSVP &amp; Dashboard Links</h2>
+        <p style="font-size:.86rem;color:var(--aash)">Create a private dashboard link + connected guest invitation link in one click — no need to fill out the checkout form. Any guest reply sent to that invite or its RSVP link automatically lands inside that client’s private dashboard.</p>
+      </div>
+    </div>
+    <form class="ord-item" method="post" action="/admin/orders/quick" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;align-items:end">
+      <input type="hidden" name="csrf" value="<%= csrfToken %>">
+      <label style="display:grid;gap:6px;font-size:.78rem;color:var(--aash)">Partner / Client Name *
+        <input type="text" name="nameA" class="adm-in" placeholder="e.g. Riya" required maxlength="60">
+      </label>
+      <label style="display:grid;gap:6px;font-size:.78rem;color:var(--aash)">Second Name (optional)
+        <input type="text" name="nameB" class="adm-in" placeholder="e.g. Aarav" maxlength="60">
+      </label>
+      <label style="display:grid;gap:6px;font-size:.78rem;color:var(--aash)">Design
+        <select name="design" class="adm-in">
+          <% for (const d of designs) { %>
+            <option value="<%= d.slug %>"><%= d.name %></option>
+          <% } %>
+        </select>
+      </label>
+      <label style="display:grid;gap:6px;font-size:.78rem;color:var(--aash)">Plan
+        <select name="package" class="adm-in">
+          <option value="custom" selected>Signature (with RSVP)</option>
+          <option value="invitation">Full Invitation</option>
+          <option value="opening">3D Opening</option>
+        </select>
+      </label>
+      <label style="display:grid;gap:6px;font-size:.78rem;color:var(--aash)">Custom Link Name (optional)
+        <input type="text" name="custom_slug" class="adm-in" placeholder="e.g. riya-aarav" maxlength="48" pattern="[a-zA-Z0-9-]{2,48}">
+      </label>
+      <label style="display:grid;gap:6px;font-size:.78rem;color:var(--aash)">Event Date (optional)
+        <input type="date" name="date" class="adm-in">
+      </label>
+      <label style="display:grid;gap:6px;font-size:.78rem;color:var(--aash)">WhatsApp (optional)
+        <input type="text" name="whatsapp" class="adm-in" placeholder="+91 98765 43210" maxlength="30">
+      </label>
+      <button type="submit" class="adm-btn wine" style="height:40px">Generate Links +</button>
+    </form>
+  </section>
+
+  <!-- 1. ORDERS -->
+  <section id="orders">
+    <div class="adm-sec-head">
+      <div>
+        <h2>Orders</h2>
+        <p style="font-size:.86rem;color:var(--aash)">Confirm the scope and send a preview on WhatsApp. Once the customer approves the final design, record their approval and save as <b>awaiting payment</b>. Only then request payment. Mark the order <b>paid</b> after receipt.</p>
+      </div>
+    </div>
+
+    <div class="adm-filters">
+      <% const statuses = ['', 'new', 'awaiting_approval', 'awaiting_payment', 'paid', 'in_progress', 'delivered', 'cancelled']; %>
+      <% for (const st of statuses) { %>
+        <a href="/admin<%= st ? '?status=' + st : '' %>" class="<%= status === st ? 'on' : '' %>">
+          <%= st || 'all' %> (<%= st ? (counts[st] || 0) : Object.values(counts).reduce((a, b) => a + b, 0) %>)
+        </a>
+      <% } %>
+    </div>
+
+    <% if (!orders.length) { %>
+      <div class="ord-item"><p style="color:var(--aash)">No orders in this view yet.</p></div>
+    <% } %>
+
+    <div class="ord-list">
+      <% for (const o of orders) {
+        const dObj = findDesign(o.design);
+        const pubSlug = o.custom_slug || o.code;
+        const dashUrl = `${base}/${o.lang || 'en'}/manage/${o.code}/?k=${o.manage_key}`;
+        const guestUrl = `${base}/i/${pubSlug}/`;
+        const repliesUrl = `${base}/replies/${pubSlug}/?k=${o.manage_key}`;
+        const rsvpSnippet = `<script src="${base}/js/pt-rsvp.js" data-order="${o.code}" defer></script>`;
+        const custDigits = String(o.whatsapp || '').replace(/\D/g, '');
+        const sendLinksMsg = o.rsvp
+          ? `Hello ${o.name_a}! Your ${config.brand.name} invitation (${o.code}) is ready.\n\n1. Invitation link (share with guests):\n${guestUrl}\n\n2. Private Guest Replies link (keep private — view all RSVPs anytime):\n${repliesUrl}\n\nYou can also paste either link into "My invitation" on our website anytime.`
+          : `Hello ${o.name_a}! Your ${config.brand.name} invitation (${o.code}) is ready.\n\nInvitation link (share with guests):\n${guestUrl}\n\nYou can also paste this link into "My invitation" on our website anytime.`;
+      %>
+        <article class="ord-item">
+          <div class="ord-row1">
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+              <strong class="ord-code"><%= o.code %></strong>
+              <% if (o.custom_slug) { %><span class="st-pill" style="background:#1c3d40;color:#bceef2">/i/<%= o.custom_slug %>/</span><% } %>
+              <% if (o.site_type === 'zip') { %><span class="st-pill paid">Custom ZIP Hosted</span><% } %>
+              <% if (o.site_type === 'url') { %><span class="st-pill paid">External URL Linked</span><% } %>
+              <span class="st-pill <%= o.status %>"><%= o.status %></span>
+              <% if (o.published) { %><span class="st-pill paid">Published</span><% } %>
+              <span style="font-size:.78rem;color:var(--aash)"><%= o.created_at %> · <%= (o.lang || 'en').toUpperCase() %></span>
+            </div>
+            <strong style="font-size:1.15rem"><%= money(o.total) %></strong>
+          </div>
+
+          <div class="ord-meta-grid">
+            <div><small>Design & Package</small><b><%= dObj ? dObj.name : 'Catalogue design' %></b> · <%= t('packages.' + o.package + '.name') %></div>
+            <div><small>Names & Date</small><%= [o.name_a, o.name_b].filter(Boolean).join(' & ') %><%= o.age ? ' (' + o.age + ')' : '' %> · <%= o.event_date || '—' %></div>
+            <div>
+              <small>Client Contact</small>
+              <% if (custDigits) { %><a href="https://wa.me/<%= custDigits %>" target="_blank" rel="noopener" style="text-decoration:underline"><%= o.whatsapp %> ↗</a><% } else { %><%= o.whatsapp || '—' %><% } %>
+              <% if (o.email) { %> · <%= o.email %><% } %>
+              <% if (o.instagram) { %> · <%= o.instagram %><% } %>
+            </div>
+            <div><small>3D Opening Colour</small><%= o.opening_colour || '—' %></div>
+            <% if (o.brief) { %><div style="grid-column:1/-1"><small>Brief / Notes</small><%= o.brief %></div><% } %>
+          </div>
+
+          <div class="ord-links">
+            <button type="button" class="adm-btn" data-copy="<%= guestUrl %>">Copy Invitation Link</button>
+            <% if (o.rsvp) { %>
+              <button type="button" class="adm-btn wine" data-copy="<%= repliesUrl %>">Copy Replies Link</button>
+              <a class="adm-btn" href="<%= repliesUrl %>" target="_blank" rel="noopener">Open Replies (<%= o.replies %>) ↗</a>
+            <% } %>
+            <a class="adm-btn" href="<%= guestUrl %><%= o.published ? '' : '?k=' + o.manage_key %>" target="_blank" rel="noopener">Open Invite ↗</a>
+            <a class="adm-btn" href="<%= dashUrl %>" target="_blank" rel="noopener">Edit Details ↗</a>
+            <% if (custDigits) { %>
+              <a class="adm-btn wa" href="https://wa.me/<%= custDigits %>?text=<%= encodeURIComponent(sendLinksMsg) %>" target="_blank" rel="noopener">Send Links on WhatsApp ↗</a>
+            <% } %>
+            <% if (o.rsvp) { %>
+              <a class="adm-btn" href="/api/manage/<%= o.code %>/rsvps.csv?k=<%= o.manage_key %>">CSV ↓</a>
+            <% } %>
+          </div>
+
+          <details style="margin:12px 0;padding:12px 14px;border:1px solid rgba(255,255,255,.12);border-radius:6px;background:rgba(255,255,255,.03)">
+            <summary style="cursor:pointer;font-size:.84rem;font-weight:600;color:#fff">Attach custom website / vanity link &amp; RSVP script</summary>
+            <div style="display:grid;gap:12px;margin-top:12px">
+              <form method="post" action="/admin/orders/<%= o.code %>/slug" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+                <input type="hidden" name="csrf" value="<%= csrfToken %>">
+                <span style="font-size:.8rem;color:var(--aash)">Custom link: <code>/i/</code></span>
+                <input type="text" name="custom_slug" class="adm-in" value="<%= o.custom_slug || '' %>" placeholder="e.g. meera-rohan" maxlength="48" style="min-width:190px">
+                <button type="submit" class="adm-btn">Save Link Name</button>
+              </form>
+
+              <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+                <span style="font-size:.8rem;color:var(--aash)">Upload custom site (ZIP or index.html):</span>
+                <input type="file" accept=".zip,.html,.htm" class="adm-in" data-site-file="<%= o.code %>" style="max-width:260px">
+                <button type="button" class="adm-btn wine" data-site-upload="<%= o.code %>">Upload Website</button>
+                <span data-site-msg="<%= o.code %>" style="font-size:.8rem;color:var(--aash)"></span>
+              </div>
+
+              <form method="post" action="/admin/orders/<%= o.code %>/site-url" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+                <input type="hidden" name="csrf" value="<%= csrfToken %>">
+                <span style="font-size:.8rem;color:var(--aash)">Or link external URL:</span>
+                <input type="url" name="site_url" class="adm-in" value="<%= o.site_url || '' %>" placeholder="https://example.com/invite" style="min-width:250px;flex:1">
+                <button type="submit" class="adm-btn">Attach URL</button>
+                <% if (o.site_type) { %>
+                  <button type="submit" name="action" value="clear" class="adm-btn danger">Detach Website</button>
+                <% } %>
+              </form>
+
+              <% if (o.rsvp) { %>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+                  <span style="font-size:.8rem;color:var(--aash)">RSVP snippet (auto-injected into uploaded ZIPs; paste before <code>&lt;/body&gt;</code> on external sites):</span>
+                  <code style="font-size:.74rem;padding:5px 8px;background:rgba(0,0,0,.35);border-radius:4px;word-break:break-all"><%= rsvpSnippet %></code>
+                  <button type="button" class="adm-btn" data-copy="<%= rsvpSnippet %>">Copy Script</button>
+                </div>
+              <% } %>
+            </div>
+          </details>
+
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;align-items:center">
+            <form class="ord-actions" method="post" action="/admin/orders/<%= o.code %>">
+              <input type="hidden" name="csrf" value="<%= csrfToken %>">
+              <input type="hidden" name="back" value="<%= status ? '?status=' + status : '' %>">
+              <% if (o.approved_at) { %>
+                <span>Final design approved · <%= o.approved_at.slice(0,10) %></span>
+              <% } else if (!o.paid_at) { %>
+                <label><input type="checkbox" name="final_approval" value="1"> Customer approved the final design on WhatsApp</label>
+              <% } %>
+              <select name="status" class="adm-in">
+                <% for (const st of ['new', 'awaiting_approval', 'awaiting_payment', 'paid', 'in_progress', 'delivered', 'cancelled']) { %>
+                  <option value="<%= st %>" <%= !o.approved_at && !o.paid_at && ['paid','in_progress','delivered'].includes(st) ? 'disabled' : '' %> <%= o.status === st ? 'selected' : '' %>><%= st %></option>
+                <% } %>
+              </select>
+              <label style="font-size:.82rem;display:inline-flex;align-items:center;gap:6px">
+                <input type="checkbox" name="opening_ready" value="1" <%= o.opening_ready ? 'checked' : '' %>> 3D opening ready
+              </label>
+              <input type="text" name="admin_note" class="adm-in" placeholder="Internal note…" value="<%= o.admin_note || '' %>" style="min-width:210px">
+              <button type="submit" class="adm-btn wine">Save</button>
+            </form>
+
+            <form method="post" action="/admin/orders/<%= o.code %>/delete" data-confirm="Delete order <%= o.code %>?">
+              <input type="hidden" name="csrf" value="<%= csrfToken %>">
+              <button type="submit" class="adm-btn danger">Delete</button>
+            </form>
+          </div>
+        </article>
+      <% } %>
+    </div>
+  </section>
+
+  <!-- 2. CATALOGUE MANAGER -->
+  <section id="designs">
+    <div class="adm-sec-head">
+      <div>
+        <h2>Catalogue Manager</h2>
+        <p style="font-size:.86rem;color:var(--aash)">All designs start as <b>Coming soon</b>. Switch individual designs or the entire catalogue to <b>Live</b> whenever your assets are ready in <code>/public/media/designs/</code>.</p>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <form method="post" action="/admin/designs-bulk"><input type="hidden" name="csrf" value="<%= csrfToken %>"><input type="hidden" name="status" value="soon"><button type="submit" class="adm-btn">Set All Coming Soon</button></form>
+        <form method="post" action="/admin/designs-bulk"><input type="hidden" name="csrf" value="<%= csrfToken %>"><input type="hidden" name="status" value="live"><button type="submit" class="adm-btn wine">Set All Live</button></form>
+      </div>
+    </div>
+
+    <div class="adm-table-wrap">
+      <table class="adm-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Design</th>
+            <th>Occasion</th>
+            <th>Asset Slot</th>
+            <th>Status</th>
+            <th>Order</th>
+            <th>New</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% for (const d of designs) { %>
+            <tr>
+              <td style="font-family:var(--mono)"><%= d.num %></td>
+              <td>
+                <strong><%= d.name %></strong>
+                <div style="font-family:var(--mono);font-size:.72rem;color:var(--aash)"><%= d.slug %> · <a href="/en/designs/<%= d.slug %>/" target="_blank" rel="noopener" style="text-decoration:underline">Page ↗</a> · <a href="/en/demo/<%= d.slug %>/" target="_blank" rel="noopener" style="text-decoration:underline">Demo ↗</a></div>
+              </td>
+              <td><%= d.occ %></td>
+              <td style="font-family:var(--mono);font-size:.72rem;color:var(--aash)"><%= d.media.cover || d.media.video ? '✓ Media linked' : 'Empty placeholder' %></td>
+              <td colspan="4">
+                <form method="post" action="/admin/designs/<%= d.slug %>" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+                  <input type="hidden" name="csrf" value="<%= csrfToken %>">
+                  <select name="status" class="adm-in">
+                    <option value="soon" <%= d.status === 'soon' ? 'selected' : '' %>>Coming soon</option>
+                    <option value="live" <%= d.status === 'live' ? 'selected' : '' %>>Live</option>
+                    <option value="hidden" <%= d.status === 'hidden' ? 'selected' : '' %>>Hidden</option>
+                  </select>
+                  <input type="number" name="position" class="adm-in" value="<%= d.position %>" style="width:72px">
+                  <label style="font-size:.8rem;display:inline-flex;align-items:center;gap:5px"><input type="checkbox" name="is_new" value="1" <%= d.isNew ? 'checked' : '' %>> NEW</label>
+                  <button type="submit" class="adm-btn wine">Update</button>
+                </form>
+              </td>
+            </tr>
+          <% } %>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 3. WHATSAPP LEADS -->
+  <section id="leads">
+    <div class="adm-sec-head">
+      <div>
+        <h2>WhatsApp Interest & Leads</h2>
+        <p style="font-size:.86rem;color:var(--aash)">Clicks on “Notify me on WhatsApp”, personalisation requests, and general WhatsApp buttons.</p>
+      </div>
+    </div>
+    <div class="adm-table-wrap">
+      <table class="adm-table">
+        <thead><tr><th>Type</th><th>Design</th><th>Clicks</th><th>Last Activity</th></tr></thead>
+        <tbody>
+          <% if (!leads.length) { %><tr><td colspan="4" style="color:var(--aash)">No WhatsApp clicks recorded yet.</td></tr><% } %>
+          <% for (const l of leads) { %>
+            <tr>
+              <td style="font-family:var(--mono)"><%= l.kind %></td>
+              <td><%= l.design || '—' %></td>
+              <td><b><%= l.n %></b></td>
+              <td style="font-family:var(--mono);font-size:.76rem;color:var(--aash)"><%= l.last %></td>
+            </tr>
+          <% } %>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</main>
+<script>
+document.addEventListener('click', async (e) => {
+  const up = e.target.closest('[data-site-upload]');
+  if (up) {
+    const code = up.getAttribute('data-site-upload');
+    const inp = document.querySelector(`[data-site-file="${code}"]`);
+    const msg = document.querySelector(`[data-site-msg="${code}"]`);
+    const file = inp?.files?.[0];
+    if (!file) { if (msg) msg.textContent = 'Choose a .zip or .html file first.'; return; }
+    up.disabled = true;
+    if (msg) msg.textContent = 'Uploading…';
+    try {
+      const r = await fetch(`/admin/orders/${encodeURIComponent(code)}/site-upload`, {
+        method: 'POST',
+        headers: { 'X-CSRF-Token': '<%= csrfToken %>', 'Content-Type': file.type || 'application/octet-stream' },
+        body: file,
+      });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(j.error || 'Upload failed.');
+      if (msg) msg.textContent = `Uploaded (${j.count} files) ✓ Reloading…`;
+      setTimeout(() => location.reload(), 600);
+    } catch (err) {
+      if (msg) msg.textContent = err.message || 'Upload failed.';
+      up.disabled = false;
+    }
+    return;
+  }
+  const btn = e.target.closest('[data-copy]');
+  if (!btn) return;
+  const val = btn.getAttribute('data-copy');
+  navigator.clipboard?.writeText(val).then(() => {
+    const prev = btn.textContent;
+    btn.textContent = 'Copied ✓';
+    setTimeout(() => { btn.textContent = prev; }, 1600);
+  }).catch(() => {});
+});
+document.addEventListener('submit', (e) => {
+  const msg = e.target.getAttribute('data-confirm');
+  if (msg && !window.confirm(msg)) e.preventDefault();
+});
+</script>
+</body>
+</html>
+

@@ -1,0 +1,34 @@
+<%- include('partials/top') %>
+<%- include('partials/studio-hero') %>
+<%- include('partials/gallery') %>
+<%- include('partials/extras') %>
+
+<section class="sec" id="how">
+  <div class="wrap">
+    <div class="sec-head">
+      <div>
+        <span class="idx reveal"><%= t('steps.index') %></span>
+        <h2 class="split" data-split><%= t('steps.title') %></h2>
+      </div>
+      <p class="reveal"><%= t('steps.lede') %></p>
+    </div>
+    <div class="steps">
+      <% t('steps.items').forEach((s, i) => { %>
+        <div class="step reveal" style="--d:<%= i * .1 %>s">
+          <div class="n"><%= String(i + 1).padStart(2, '0') %></div>
+          <h4><%= s.t %></h4>
+          <p><%= s.d %></p>
+        </div>
+      <% }) %>
+    </div>
+    <a class="more-link reveal" href="<%= u('/how-it-works/') %>"><%= t('steps.more') %> <span class="arr">→</span></a>
+  </div>
+</section>
+
+<%- include('partials/packages') %>
+<%- include('partials/faq', { limit: 8 }) %>
+
+<%- include('partials/cta') %>
+
+<%- include('partials/request') %>
+<%- include('partials/bottom') %>

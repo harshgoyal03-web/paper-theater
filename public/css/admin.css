@@ -1,0 +1,58 @@
+/* ── Studio Admin Panel (/admin) ── */
+:root{
+  --abg:#1c1815; --acard:#25201d; --acard2:#181412; --abone:#faf9f6; --aash:#a79c8f;
+  --aline:#ede7dc26; --awine:#6e2233; --awine2:#85293c;
+  --serif:'Cormorant Garamond',Georgia,serif; --sans:Geist,system-ui,sans-serif; --mono:'Geist Mono',ui-monospace,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--abg);color:var(--abone);font-family:var(--sans);line-height:1.5;min-height:100vh}
+a{color:inherit;text-decoration:none}
+button,input,select,textarea{font:inherit;color:inherit}
+
+.adm-top{position:sticky;top:0;z-index:40;background:#181412eb;backdrop-filter:blur(10px);border-bottom:1px solid var(--aline);padding:14px 24px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:16px}
+.adm-brand{font-family:var(--serif);font-size:1.45rem;letter-spacing:.1em;display:flex;align-items:center;gap:10px}
+.adm-brand span{font-family:var(--mono);font-size:.66rem;letter-spacing:.18em;text-transform:uppercase;color:var(--aash)}
+.adm-nav{display:flex;gap:12px;align-items:center;flex-wrap:wrap;font-size:.8rem}
+.adm-nav a{padding:6px 12px;border:1px solid var(--aline);border-radius:40px;color:var(--aash)}
+.adm-nav a:hover,.adm-nav a.on{color:var(--abone);border-color:var(--abone)}
+
+.adm-wrap{max-width:1320px;margin:0 auto;padding:28px 24px 80px;display:grid;gap:42px}
+.adm-sec-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:16px}
+.adm-sec-head h2{font-family:var(--serif);font-size:2rem;font-weight:500}
+
+.adm-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:8px 14px;border-radius:2px;border:1px solid var(--aline);background:var(--acard2);color:var(--abone);font-size:.76rem;text-transform:uppercase;letter-spacing:.12em;cursor:pointer;white-space:nowrap}
+.adm-btn:hover{border-color:var(--abone)}
+.adm-btn.wine{background:var(--awine);border-color:var(--awine)}
+.adm-btn.wine:hover{background:var(--awine2)}
+.adm-btn.wa{background:#1b6e3d;border-color:#259954}
+.adm-btn.danger{color:#ff9dad;border-color:#ff9dad44}
+
+.adm-in{padding:8px 11px;border-radius:2px;border:1px solid var(--aline);background:var(--acard2);color:var(--abone);font-size:.86rem}
+
+.adm-filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.adm-filters a{padding:6px 13px;border:1px solid var(--aline);border-radius:40px;font-size:.74rem;text-transform:uppercase;letter-spacing:.12em;color:var(--aash)}
+.adm-filters a.on{background:#f3eee8;color:#1c1815;border-color:#f3eee8}
+
+.ord-list{display:grid;gap:14px}
+.ord-item{border:1px solid var(--aline);border-radius:4px;background:var(--acard);padding:18px 20px;display:grid;gap:14px}
+.ord-row1{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px}
+.ord-code{font-family:var(--mono);font-size:1.05rem;letter-spacing:.1em;color:#f3eee8}
+.st-pill{padding:3px 10px;border-radius:40px;font-family:var(--mono);font-size:.64rem;letter-spacing:.12em;text-transform:uppercase;border:1px solid var(--aline)}
+.st-pill.paid,.st-pill.delivered{background:#193825;color:#9ef0bc;border-color:#25d36666}
+.st-pill.in_progress{background:#2d2a18;color:#f3dfae}
+.st-pill.cancelled{background:#3d181e;color:#ffb4c0}
+
+.ord-meta-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px 18px;font-size:.86rem;padding:12px 0;border-top:1px solid var(--aline);border-bottom:1px solid var(--aline)}
+.ord-meta-grid small{display:block;font-family:var(--mono);font-size:.62rem;letter-spacing:.14em;text-transform:uppercase;color:var(--aash)}
+
+.ord-links{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.ord-actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+
+.adm-table-wrap{overflow-x:auto;border:1px solid var(--aline);border-radius:4px;background:var(--acard)}
+.adm-table{width:100%;border-collapse:collapse;min-width:740px;font-size:.86rem}
+.adm-table th,.adm-table td{padding:11px 14px;border-bottom:1px solid var(--aline);text-align:left;vertical-align:middle}
+.adm-table th{background:var(--acard2);font-family:var(--mono);font-size:.66rem;letter-spacing:.14em;text-transform:uppercase;color:var(--aash)}
+
+.login-shell{min-height:100vh;display:grid;place-items:center;padding:24px}
+.login-card{width:min(400px,100%);border:1px solid var(--aline);border-radius:4px;background:var(--acard);padding:32px;display:grid;gap:16px}
+.login-card h1{font-family:var(--serif);font-size:2rem;font-weight:500}

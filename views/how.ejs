@@ -1,0 +1,61 @@
+<%- include('partials/top', { title: t('how.title'), description: t('how.lede') }) %>
+
+<header class="phero">
+  <a class="back" href="<%= u('/') %>"><span class="arr">←</span> <%= config.brand.name %></a>
+  <h1 class="split" data-split><%= t('how.title') %></h1>
+  <p class="lede reveal"><%= t('how.lede') %></p>
+</header>
+
+<section class="sec">
+  <div class="wrap">
+    <div class="steps">
+      <% t('how.steps').forEach((s, i) => { %>
+        <div class="step reveal" style="--d:<%= i * .1 %>s">
+          <div class="n"><%= String(i + 1).padStart(2, '0') %></div>
+          <h4><%= s.t %></h4>
+          <p><%= s.d %></p>
+        </div>
+      <% }) %>
+    </div>
+  </div>
+</section>
+
+<section class="blocks">
+  <div class="block reveal">
+    <div><h2><%= t('how.diffTitle') %></h2></div>
+    <div>
+      <div class="table-wrap">
+        <table class="cmp">
+          <thead>
+            <tr><% for (const h of t('how.diffHead')) { %><th><%= h %></th><% } %></tr>
+          </thead>
+          <tbody>
+            <% for (const row of t('how.diffRows')) { %>
+              <tr><% for (const cell of row) { %><td><%= cell %></td><% } %></tr>
+            <% } %>
+          </tbody>
+        </table>
+      </div>
+      <p style="margin-top:18px"><%= t('how.diffNote') %></p>
+    </div>
+  </div>
+
+  <div class="block reveal">
+    <div><h2><%= t('how.inclTitle') %></h2></div>
+    <div><p><%= t('how.inclText') %></p></div>
+  </div>
+
+  <div class="block reveal">
+    <div><h2><%= t('how.whatsappTitle') %></h2></div>
+    <div>
+      <p><%= t('how.whatsappText') %></p>
+      <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:18px">
+        <a class="btn btn-red" href="<%= u('/#catalog') %>"><%= t('how.cta') %> <span class="arr">→</span></a>
+        <a class="btn btn-ghost" href="<%= wa('general') %>" target="_blank" rel="noopener" data-lead="question"><%= t('common.ask') %> ↗</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<%- include('partials/cta') %>
+<%- include('partials/bottom') %>

@@ -1,0 +1,44 @@
+<section class="cat2" id="catalog">
+  <div class="gallery-head">
+    <div><span class="eyeline"><%= query.package ? t('packages.' + selectedPlan + '.name') + ' · ' + money(config.packages[selectedPlan].price) : 'Personalised for you' %></span>
+    <h2><%= page === 'home' ? 'Choose your invitation design' : t('collection.designs') %></h2></div>
+    <p><%= page === 'home' ? 'Choose a design, then personalise it with your names, date and the details of your celebration.' : t('catalogue.lede') %></p>
+  </div>
+  <% if (page==='home'){ %>
+    <div class="switches"><button data-mode="invitations" aria-pressed="true">Invitations</button><button data-mode="greeting-cards" aria-pressed="false">Greeting cards</button></div>
+  <% } %>
+  <div id="invitations">
+    <% if(page==='home'){ %>
+      <div class="refine" id="filters">
+        <div role="group" aria-label="Event type"><small>Event type</small>
+          <% ['all','wedding','birthday'].forEach((key,i)=>{ %>
+          <button data-f="<%= key %>" aria-pressed="<%= !i %>"><%= i?t('common.'+key):'All invitations' %></button>
+          <% }) %>
+        </div>
+        <div role="group" aria-label="Design style"><small>Design style</small>
+          <% ['All styles','Classic','Romantic','Contemporary','Glamorous'].forEach((key,i)=>{ %>
+            <button data-style="<%= i %>" aria-pressed="<%= !i %>"><%= key %></button>
+          <% }) %>
+        </div>
+      </div>
+    <% } %>
+    <p class="results" role="status"></p>
+    <div class="mag" id="mag">
+      <% designs.forEach((d, i) => { %><%- include('card', { d, i }) %><% }) %>
+    </div>
+  
+  </div>
+  <% if(page==='home'){ %>
+  <div id="greeting-cards" hidden>
+    <% ['Happy Birthday','Congratulations','Thank You'].forEach((label,i)=>{ %>
+      <article>
+        <button type="button" class="greeting" aria-pressed="false">
+          <span><strong><%= label %></strong><small>Tap to open</small></span>
+          <span><em><%= ['Here’s to a year full of unexpected joys.','The best part of good news is sharing it with you.','You made our day. We’ll remember it always.'][i] %></em><small>Tap to close</small></span>
+        </button>
+        <a class="btn btn-ghost btn-block" href="<%= u('/contact/?card='+encodeURIComponent(label)+'#waComposer') %>">Personalise this card <span>↗</span></a>
+      </article>
+    <% }) %>
+  </div>
+  <% } %>
+</section>

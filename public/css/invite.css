@@ -1,0 +1,316 @@
+/* ════════════════════════════════════════════════════════════
+   SEALED — Interactive Digital Invitation Viewer
+   Dynamically themed by design palette CSS variables
+   ════════════════════════════════════════════════════════════ */
+:root{
+  --ibg:#2a0b0f; --ibg2:#5a0f18; --ipaper:#f6efe4; --iink:#4a1018;
+  --iacc:#c9a24a; --iseal:#8e1522; --iseal-ink:#e6c983; --iflap:#6d121c;
+  --serif:'Bodoni Moda',Georgia,serif; --sans:Manrope,system-ui,sans-serif; --mono:'Geist Mono',ui-monospace,monospace;
+  --ease:cubic-bezier(.2,.8,.2,1);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--iacc) 45%,transparent) var(--ibg)}
+html.is-embed{scrollbar-width:none}
+html.is-embed::-webkit-scrollbar{display:none}
+body.inv-body{
+  background:radial-gradient(1100px 700px at 50% 0%,var(--ibg2),var(--ibg) 70%);
+  background-attachment:fixed;
+  color:var(--ipaper);
+  font-family:var(--sans);
+  line-height:1.6;
+  -webkit-font-smoothing:antialiased;
+  overflow-x:hidden;
+  min-height:100vh;
+}
+body.inv-body.is-locked{overflow:hidden}
+a{color:inherit;text-decoration:none}
+button,input,select,textarea{font:inherit;color:inherit}
+
+/* ── 3D Envelope Opening Stage ── */
+.env-stage{
+  position:fixed;inset:0;z-index:500;
+  background:radial-gradient(900px 600px at 50% 35%,var(--ibg2),var(--ibg) 78%);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;
+  padding:24px;
+  transition:opacity .85s var(--ease),visibility 0s .85s;
+}
+.env-stage.is-gone{opacity:0;visibility:hidden;pointer-events:none}
+.env-kicker{font-family:var(--mono);font-size:.66rem;letter-spacing:.26em;text-transform:uppercase;opacity:.78;text-align:center}
+
+.env-scene{perspective:1400px;width:min(350px,86vw);aspect-ratio:4/2.85;position:relative;cursor:pointer}
+.env-box{
+  position:absolute;inset:0;border-radius:4px;
+  background:linear-gradient(160deg,var(--ibg2),var(--ibg));
+  border:1px solid color-mix(in srgb,var(--iacc) 45%,transparent);
+  box-shadow:0 38px 90px -24px #000c,inset 0 0 40px #0004;
+  transform-style:preserve-3d;
+  transition:transform .7s var(--ease);
+}
+.env-scene:hover .env-box{transform:translateY(-4px) rotateX(3deg)}
+
+/* Inner rising card inside envelope */
+.env-letter{
+  position:absolute;left:7%;right:7%;top:10%;bottom:10%;
+  background:var(--ipaper);color:var(--iink);
+  border-radius:2px;padding:16px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;
+  box-shadow:0 10px 30px #0005;
+  transition:transform .95s cubic-bezier(.22,.9,.26,1) .28s;
+  z-index:1;
+}
+.env-letter small{font-family:var(--mono);font-size:.54rem;letter-spacing:.22em;text-transform:uppercase;opacity:.7}
+.env-letter strong{font-family:var(--serif);font-size:clamp(1.25rem,4vw,1.7rem);font-weight:500;margin-top:4px;line-height:1.1}
+
+/* Pocket front folds */
+.env-pocket{
+  position:absolute;inset:0;z-index:2;border-radius:4px;pointer-events:none;
+  background:
+    linear-gradient(28deg,var(--ibg) 49%,transparent 49.5%),
+    linear-gradient(-28deg,var(--ibg) 49%,transparent 49.5%);
+  border-bottom:1px solid color-mix(in srgb,var(--iacc) 40%,transparent);
+}
+
+/* 3D Hinged Top Flap */
+.env-flap{
+  position:absolute;left:0;right:0;top:0;height:58%;z-index:3;
+  transform-origin:top center;
+  clip-path:polygon(0 0,100% 0,50% 100%);
+  background:linear-gradient(180deg,var(--iflap),color-mix(in srgb,var(--iflap) 78%,#000));
+  border-top:1px solid color-mix(in srgb,var(--iacc) 55%,transparent);
+  transition:transform .85s cubic-bezier(.5,0,.2,1),z-index 0s .42s;
+  backface-visibility:visible;
+}
+
+/* Wax Seal with Initials */
+.env-seal{
+  position:absolute;left:50%;top:54%;transform:translate(-50%,-50%);z-index:4;
+  width:74px;height:74px;border-radius:50%;
+  background:radial-gradient(circle at 32% 28%,color-mix(in srgb,var(--iseal) 82%,#fff),var(--iseal) 68%,color-mix(in srgb,var(--iseal) 70%,#000));
+  color:var(--iseal-ink);
+  border:2px solid color-mix(in srgb,var(--iseal-ink) 55%,transparent);
+  box-shadow:0 12px 26px -6px #000a,inset 0 0 12px #0005;
+  display:grid;place-items:center;
+  font-family:var(--serif);font-size:1.35rem;letter-spacing:.06em;
+  transition:transform .55s var(--ease),opacity .45s var(--ease);
+}
+
+.env-stage.is-opening .env-seal{transform:translate(-50%,-50%) scale(1.25) rotate(-14deg);opacity:0}
+.env-stage.is-opening .env-flap{transform:rotateX(180deg);z-index:0}
+.env-stage.is-opening .env-letter{transform:translateY(-56%)}
+
+.env-tap{font-family:var(--serif);font-style:italic;font-size:1.2rem;letter-spacing:.04em;animation:tapPulse 2.2s ease-in-out infinite}
+@keyframes tapPulse{50%{opacity:.5;transform:translateY(-2px)}}
+.env-skip{
+  padding:7px 18px;border-radius:40px;border:1px solid #ffffff33;background:#00000038;
+  font-family:var(--mono);font-size:.64rem;letter-spacing:.2em;text-transform:uppercase;
+  color:inherit;cursor:pointer;transition:background .2s,border-color .2s;
+}
+.env-skip:hover{background:#00000066;border-color:#ffffff77}
+
+.env-video-wrap{position:fixed;inset:0;z-index:510;background:#000;display:grid;place-items:center}
+.env-video-wrap[hidden]{display:none}
+.env-video-wrap video{width:100%;height:100%;object-fit:cover}
+
+/* ── Top Floating Controls (Music + Replay 3D) ── */
+.inv-topbar{
+  position:fixed;top:14px;left:14px;right:14px;z-index:90;
+  display:flex;justify-content:space-between;align-items:center;pointer-events:none;
+}
+.inv-pill-btn{
+  pointer-events:auto;
+  display:inline-flex;align-items:center;gap:7px;
+  padding:8px 14px;border-radius:40px;
+  border:1px solid #ffffff2e;background:#12101099;backdrop-filter:blur(8px);
+  color:#faf7f2;font-family:var(--mono);font-size:.64rem;letter-spacing:.15em;text-transform:uppercase;
+  cursor:pointer;transition:transform .2s,border-color .2s;
+}
+.inv-pill-btn:hover{border-color:#ffffff80;transform:translateY(-1px)}
+
+/* ── Main Invitation Container ── */
+.inv-shell{max-width:680px;margin:0 auto;padding:0 18px 110px;display:flex;flex-direction:column;gap:clamp(42px,7vw,76px)}
+
+/* Empty Asset Slot Placeholder inside invitation */
+.inv-asset-slot{
+  position:relative;border:1px dashed color-mix(in srgb,var(--iacc) 45%,transparent);
+  border-radius:4px;overflow:hidden;
+  background:repeating-linear-gradient(135deg,#ffffff06 0 1px,transparent 1px 12px),color-mix(in srgb,var(--ibg) 75%,#000);
+  display:grid;place-items:center;text-align:center;padding:20px;color:color-mix(in srgb,var(--ipaper) 65%,transparent);
+}
+.inv-asset-slot small{font-family:var(--mono);font-size:.6rem;letter-spacing:.2em;text-transform:uppercase;display:block;margin-top:6px;opacity:.75}
+
+/* Hero Section */
+.inv-hero{
+  min-height:86vh;display:flex;flex-direction:column;justify-content:center;align-items:center;
+  text-align:center;padding:76px 10px 28px;position:relative;gap:16px;
+}
+.inv-hero-media{width:100%;max-width:380px;aspect-ratio:4/4.4;margin-bottom:8px}
+.inv-eyebrow{font-family:var(--mono);font-size:.68rem;letter-spacing:.26em;text-transform:uppercase;color:var(--iacc)}
+.inv-names{font-family:var(--serif);font-size:clamp(2.8rem,10vw,5.2rem);font-weight:400;line-height:.98;letter-spacing:-.01em}
+.inv-names .amp{display:block;font-style:italic;font-size:.55em;color:var(--iacc);margin:.1em 0}
+.inv-age{font-family:var(--serif);font-style:italic;font-size:1.5rem;color:var(--iacc)}
+.inv-rule{width:64px;height:1px;background:color-mix(in srgb,var(--iacc) 60%,transparent);margin:6px auto}
+.inv-hero-date{font-family:var(--mono);font-size:.78rem;letter-spacing:.22em;text-transform:uppercase;opacity:.9}
+.inv-hero-venue{font-family:var(--serif);font-size:1.25rem;opacity:.85}
+
+/* Parchment Card Surface */
+.inv-paper{
+  background:var(--ipaper);color:var(--iink);
+  border-radius:4px;padding:clamp(26px,5vw,46px);
+  box-shadow:0 28px 70px -28px #000b;
+  position:relative;
+}
+.inv-paper:after{
+  content:"";position:absolute;inset:10px;pointer-events:none;
+  border:1px solid color-mix(in srgb,var(--iacc) 45%,transparent);border-radius:2px;
+}
+.inv-sec-head{text-align:center;margin-bottom:24px}
+.inv-sec-head .k{font-family:var(--mono);font-size:.64rem;letter-spacing:.24em;text-transform:uppercase;opacity:.7;display:block;margin-bottom:6px}
+.inv-sec-head h2{font-family:var(--serif);font-size:clamp(1.9rem,5.5vw,2.7rem);font-weight:500;line-height:1.08}
+
+/* ── 3D Flip Letter ── */
+.flip-wrap{perspective:1400px;cursor:pointer}
+.flip-card{
+  position:relative;width:100%;min-height:340px;
+  transform-style:preserve-3d;
+  transition:transform .85s cubic-bezier(.3,1,.3,1);
+}
+.flip-wrap.is-flipped .flip-card{transform:rotateY(180deg)}
+.flip-face{
+  backface-visibility:hidden;-webkit-backface-visibility:hidden;
+  background:var(--ipaper);color:var(--iink);
+  border-radius:4px;padding:clamp(28px,5vw,46px);
+  box-shadow:0 28px 70px -28px #000b;
+  display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;
+  min-height:340px;position:relative;
+}
+.flip-face:after{content:"";position:absolute;inset:10px;border:1px solid color-mix(in srgb,var(--iacc) 45%,transparent);pointer-events:none}
+.flip-back{position:absolute;inset:0;transform:rotateY(180deg)}
+.flip-msg{font-family:var(--serif);font-size:clamp(1.3rem,3.6vw,1.7rem);line-height:1.5;max-width:38ch;font-style:italic}
+.flip-hint{margin-top:20px;font-family:var(--mono);font-size:.64rem;letter-spacing:.18em;text-transform:uppercase;opacity:.68}
+.flip-photo-slot{
+  width:min(240px,75%);aspect-ratio:4/5;
+  border:1px dashed color-mix(in srgb,var(--iink) 35%,transparent);
+  display:grid;place-items:center;padding:16px;color:color-mix(in srgb,var(--iink) 70%,transparent);
+}
+
+/* ── Brush / Scratch to Reveal Save-the-Date Canvas ── */
+.scratch-band{
+  border:1px solid color-mix(in srgb,var(--iacc) 50%,transparent);
+  border-radius:4px;padding:clamp(26px,5vw,42px);text-align:center;
+  background:linear-gradient(160deg,color-mix(in srgb,var(--ibg2) 85%,#000),var(--ibg));
+}
+.scratch-box{
+  position:relative;width:min(340px,100%);height:116px;margin:18px auto 12px;
+  border:1px solid var(--iacc);border-radius:3px;overflow:hidden;
+  background:var(--ipaper);color:var(--iink);
+  display:grid;place-items:center;user-select:none;
+}
+.scratch-under{text-align:center;padding:12px}
+.scratch-under strong{font-family:var(--serif);font-size:1.85rem;font-weight:600;display:block;line-height:1.1}
+.scratch-under span{font-family:var(--mono);font-size:.68rem;letter-spacing:.18em;text-transform:uppercase;opacity:.75}
+.scratch-canvas{position:absolute;inset:0;width:100%;height:100%;cursor:grab;touch-action:none;transition:opacity .5s}
+.scratch-canvas.is-cleared{opacity:0;pointer-events:none}
+.scratch-skip{background:none;border:0;text-decoration:underline;text-underline-offset:3px;font-size:.78rem;opacity:.75;cursor:pointer}
+.scratch-skip:hover{opacity:1}
+
+/* ── Monthly Calendar & Live Countdown ── */
+.cal-grid{max-width:330px;margin:0 auto 26px;text-align:center}
+.cal-month{font-family:var(--serif);font-size:1.45rem;margin-bottom:12px;font-weight:500}
+.cal-cells{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;font-size:.84rem}
+.cal-dow{font-family:var(--mono);font-size:.62rem;letter-spacing:.12em;text-transform:uppercase;opacity:.6;padding-bottom:4px}
+.cal-day{height:34px;display:grid;place-items:center;border-radius:50%}
+.cal-day.is-hit{background:var(--iseal);color:var(--iseal-ink);font-weight:600;box-shadow:0 4px 12px #0003}
+
+.cd-row{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;max-width:420px;margin:0 auto 22px;text-align:center}
+.cd-cell{padding:12px 6px;border:1px solid color-mix(in srgb,var(--iink) 16%,transparent);border-radius:3px}
+.cd-cell b{font-family:var(--serif);font-size:clamp(1.6rem,5vw,2.2rem);font-weight:500;display:block;line-height:1;font-variant-numeric:tabular-nums}
+.cd-cell span{font-family:var(--mono);font-size:.58rem;letter-spacing:.16em;text-transform:uppercase;opacity:.68}
+
+.inv-btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  padding:13px 24px;border-radius:2px;
+  border:1px solid var(--iseal);background:var(--iseal);color:var(--iseal-ink);
+  font-family:var(--mono);font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;
+  cursor:pointer;transition:opacity .2s,transform .2s;
+}
+.inv-btn:hover{opacity:.92;transform:translateY(-1px)}
+.inv-btn.ghost{background:transparent;color:inherit;border-color:currentColor}
+
+/* ── Timeline / Programme ── */
+.tl-list{display:grid;gap:20px;position:relative;padding-left:20px;border-left:1px solid color-mix(in srgb,var(--iink) 22%,transparent);max-width:480px;margin:0 auto}
+.tl-item{position:relative;padding-left:14px}
+.tl-item:before{content:"";position:absolute;left:-25px;top:7px;width:9px;height:9px;border-radius:50%;background:var(--iseal);border:2px solid var(--ipaper)}
+.tl-time{font-family:var(--mono);font-size:.72rem;letter-spacing:.16em;opacity:.72}
+.tl-title{font-family:var(--serif);font-size:1.45rem;font-weight:500;line-height:1.15}
+.tl-desc{font-size:.9rem;opacity:.8;margin-top:2px}
+
+/* ── Dress code band & Swipeable Good-to-Know deck ── */
+.dress-band{
+  text-align:center;padding:clamp(28px,5vw,44px);border-radius:4px;
+  border:1px solid color-mix(in srgb,var(--iacc) 55%,transparent);
+  background:linear-gradient(155deg,var(--ibg2),var(--ibg));
+}
+.dress-band h2{font-family:var(--serif);font-size:2rem;margin:6px 0 10px;font-weight:500}
+.dress-band p{max-width:44ch;margin:0 auto;opacity:.9}
+
+.deck-rail{
+  display:grid;grid-auto-flow:column;grid-auto-columns:minmax(240px,78%);
+  gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:10px;
+}
+.deck-card{
+  scroll-snap-align:start;background:var(--ipaper);color:var(--iink);
+  border-radius:4px;padding:22px;position:relative;
+  border:1px solid color-mix(in srgb,var(--iacc) 45%,transparent);
+}
+.deck-card .idx{font-family:var(--mono);font-size:.62rem;letter-spacing:.18em;opacity:.6}
+.deck-card h3{font-family:var(--serif);font-size:1.45rem;margin:6px 0 8px;font-weight:500}
+.deck-card p{font-size:.9rem;opacity:.85}
+
+/* Guest FAQ */
+.gfaq-item{border-top:1px solid color-mix(in srgb,var(--iink) 16%,transparent);padding:14px 0}
+.gfaq-item summary{cursor:pointer;font-family:var(--serif);font-size:1.25rem;font-weight:500;list-style:none;display:flex;justify-content:space-between;gap:12px}
+.gfaq-item summary::-webkit-details-marker{display:none}
+.gfaq-item p{font-size:.9rem;opacity:.82;margin-top:8px}
+
+/* ── RSVP Form ── */
+.rsvp-form{display:grid;gap:14px;position:relative;z-index:1}
+.rsvp-field{display:flex;flex-direction:column;gap:5px;text-align:left}
+.rsvp-field label{font-family:var(--mono);font-size:.64rem;letter-spacing:.15em;text-transform:uppercase;opacity:.75}
+.rsvp-in{
+  width:100%;padding:11px 13px;border-radius:2px;
+  border:1px solid color-mix(in srgb,var(--iink) 26%,transparent);
+  background:#ffffff99;color:var(--iink);outline:none;
+}
+.rsvp-in:focus{border-color:var(--iseal);background:#fff}
+.rsvp-radios{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
+.rsvp-pill{
+  display:flex;align-items:center;justify-content:center;text-align:center;
+  padding:11px 10px;border-radius:2px;cursor:pointer;font-size:.86rem;
+  border:1px solid color-mix(in srgb,var(--iink) 26%,transparent);background:#ffffff66;
+  transition:all .2s;
+}
+.rsvp-pill input{position:absolute;opacity:0;pointer-events:none}
+.rsvp-pill.on{background:var(--iseal);color:var(--iseal-ink);border-color:var(--iseal)}
+.rsvp-checks{display:flex;flex-wrap:wrap;gap:8px}
+.rsvp-checks label{display:inline-flex;align-items:center;gap:6px;font-size:.86rem;padding:6px 10px;border:1px solid color-mix(in srgb,var(--iink) 22%,transparent);border-radius:2px;background:#ffffff66;cursor:pointer}
+.rsvp-thanks{padding:16px;border:1px solid color-mix(in srgb,var(--iseal) 45%,transparent);border-radius:3px;background:#ffffff88;text-align:center;font-family:var(--serif);font-size:1.3rem}
+
+.inv-foot{text-align:center;font-family:var(--mono);font-size:.64rem;letter-spacing:.2em;text-transform:uppercase;opacity:.65;padding-top:10px}
+
+/* Demo sticky bar */
+.demo-bar{
+  position:fixed;left:0;right:0;bottom:0;z-index:95;
+  background:#181412eb;backdrop-filter:blur(10px);border-top:1px solid #ffffff22;
+  color:#faf9f6;padding:11px 18px;
+  display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;
+  font-size:.8rem;
+}
+.demo-bar a{
+  padding:8px 16px;border-radius:2px;background:#6e2233;color:#faf9f6;
+  font-family:var(--mono);font-size:.68rem;letter-spacing:.14em;text-transform:uppercase;
+}
+
+.inv-pill-btn,.env-skip,.inv-btn,.scratch-skip{min-height:44px;touch-action:manipulation}
+.env-scene,.flip-wrap{touch-action:manipulation}
+.inv-body input,.inv-body textarea,.inv-body select{font-size:16px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}

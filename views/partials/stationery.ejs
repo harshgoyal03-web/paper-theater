@@ -1,0 +1,9 @@
+<% const photo = ['ivory-plume','crimson-seal','silver-script','ribbon-box','rosewood-lace','starlit-garden'].indexOf(d.slug); if(photo>=0){ %>
+<span class="cover-photo" role="img" aria-label="<%= d.name %>" style="background-position:<%= photo%3*50 %>% <%= photo>=3?100:0 %>%"></span>
+<% } else { %>
+<% const p = d.palette; const names = d.sample; %>
+<span class="stationery" style="--sheet:<%= p.paper %>;--ground:<%= p.bg %>;--shade:<%= p.bg2 %>;--foil:<%= p.accent %>;--pen:<%= p.ink %>;--fold:<%= p.flap %>">
+  <span class="stock"><span class="flourish">✧</span><span class="sample-names" dir="ltr"><%= names.a %><% if(names.b){ %><i>&amp;</i><%= names.b %><% }else{ %><i><%= names.age %></i><% } %></span><span class="flourish">✧</span></span>
+</span>
+
+<% } %>

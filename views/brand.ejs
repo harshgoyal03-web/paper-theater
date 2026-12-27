@@ -1,0 +1,120 @@
+<%- include('partials/top', { title: 'Brand & Logo Kit' }) %>
+
+<header class="phero">
+  <a class="back" href="<%= u('/') %>"><span class="arr">←</span> <%= config.brand.name %></a>
+  <h1 class="split" data-split>The studio identity</h1>
+  <p class="lede reveal">A miniature paper theatre, red velvet curtains and a couple in the spotlight.</p>
+</header>
+
+<section class="sec">
+  <div class="wrap">
+    <div class="sec-head">
+      <div>
+        <span class="idx">01 — Studio Marks</span>
+        <h2>Logo Variations</h2>
+      </div>
+      <p>Each SVG download includes the illustrated artwork, ready to use on a transparent background.</p>
+    </div>
+
+    <div class="bkit-grid">
+      <article class="bkit-card full">
+        <div style="background:#f9dcd6">
+          <img style="width:min(100%,420px);height:auto;margin:auto" src="/img/logo-stacked.webp?v=walnut1" width="1100" height="862" alt="The illustrated stage above the handwritten Paper Theater signature">
+        </div>
+        <div class="bkit-meta">
+          <strong>Stacked studio mark</strong>
+          <a href="/img/logo-stacked.svg?v=walnut1" download="paper-theater-stacked.svg">Download SVG ↓</a>
+        </div>
+      </article>
+      <article class="bkit-card full reveal">
+        <div class="bkit-stage">
+          <%- include('partials/logo', { mode: 'boot' }) %>
+        </div>
+        <div class="bkit-meta">
+          <div>
+            <strong>01 · Studio signature</strong>
+            <span>Illustrated theatre and handwritten lettering</span>
+          </div>
+          <a class="btn btn-red" style="padding:10px 18px;font-size:.74rem" href="/img/logo-full.svg?v=walnut1" download="paper-theater-full.svg">Download SVG ↓</a>
+        </div>
+      </article>
+
+      <article class="bkit-card reveal">
+        <div class="bkit-stage">
+          <img src="/img/logo-emblem.svg?v=stage1" alt="Paper Theater stage" width="186" height="150" style="height:auto">
+        </div>
+        <div class="bkit-meta">
+          <div>
+            <strong>02 · Theatre emblem</strong>
+            <span>The illustrated stage on a transparent background</span>
+          </div>
+          <a class="btn btn-ghost" style="padding:10px 18px;font-size:.74rem" href="/img/logo-emblem.svg?v=stage1" download="paper-theater-emblem.svg">Download SVG ↓</a>
+        </div>
+      </article>
+
+      <article class="bkit-card reveal">
+        <div class="bkit-stage light">
+          <img src="/img/favicon.svg?v=stage1" alt="Paper Theater site icon" width="96" height="96">
+        </div>
+        <div class="bkit-meta">
+          <div>
+            <strong>03 · Site icon</strong>
+            <span>For browser tabs and bookmarks</span>
+          </div>
+          <a class="btn btn-ghost" style="padding:10px 18px;font-size:.74rem" href="/img/favicon.svg?v=stage1" download="paper-theater-favicon.svg">Favicon SVG ↓</a>
+        </div>
+      </article>
+
+      <article class="bkit-card full reveal">
+        <div class="bkit-stage" style="min-height:170px">
+          <img src="/img/logo-wordmark.webp?v=walnut1" alt="Paper Theater" width="2060" height="456" style="width:min(100%,520px);height:auto" loading="lazy">
+        </div>
+        <div class="bkit-meta">
+          <div>
+            <strong>04 · Wordmark</strong>
+            <span>Paper Theater in walnut-brown script</span>
+          </div>
+          <a class="btn btn-ghost" style="padding:10px 18px;font-size:.74rem" href="/img/logo-wordmark.svg?v=walnut1" download="paper-theater-wordmark.svg">Download SVG ↓</a>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="sec alt">
+  <div class="wrap">
+    <div class="sec-head">
+      <div>
+        <span class="idx">02 — Palette &amp; Type</span>
+        <h2>Ivory, charcoal, rose and petrol</h2>
+      </div>
+      <p>Cormorant Garamond for headlines and Manrope for everyday reading.</p>
+    </div>
+
+    <div class="swatch-grid">
+      <div class="swatch">
+        <div class="swatch-color" style="background:#2C2B2A"></div>
+        <div class="swatch-info"><b>Charcoal</b><br>#2C2B2A</div>
+      </div>
+      <div class="swatch">
+        <div class="swatch-color" style="background:#00565B"></div>
+        <div class="swatch-info"><b>Petrol</b><br>#00565B</div>
+      </div>
+      <div class="swatch">
+        <div class="swatch-color" style="background:#83254A"></div>
+        <div class="swatch-info"><b>Berry</b><br>#83254A</div>
+      </div>
+      <div class="swatch">
+        <div class="swatch-color" style="background:#F9DCD6"></div>
+        <div class="swatch-info"><b>Rose</b><br>#F9DCD6</div>
+      </div>
+      <div class="swatch">
+        <div class="swatch-color" style="background:#E9DECD"></div>
+        <div class="swatch-info"><b>Ivory</b><br>#E9DECD</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<%- include('partials/bottom') %>
+

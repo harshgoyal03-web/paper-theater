@@ -1,0 +1,12 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Starlight//Invitation//EN
+BEGIN:VEVENT
+UID:vivienne-julian-20271231@starlight.example
+DTSTAMP:20261216T000000Z
+DTSTART:20280101T000000Z
+DTEND:20280101T080000Z
+SUMMARY:Vivienne & Julian wedding
+LOCATION:Belvedere House\, 12 Harbor Lane\, Gold Coast\, Long Island\, NY
+END:VEVENT
+END:VCALENDAR

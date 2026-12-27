@@ -1,0 +1,42 @@
+<%- include('partials/top', { title: t('done.title') }) %>
+
+<section class="done-wrap">
+  <div class="done-card reveal">
+    <div>
+      <span class="kick"><%= config.brand.name %> · WhatsApp</span>
+      <h1 class="split" data-split style="font-size:clamp(2rem,4.5vw,3.1rem);margin-top:8px"><%= t('done.title') %></h1>
+      <p style="color:var(--ash);margin-top:8px"><%= t('done.lede') %></p>
+    </div>
+
+    <div>
+      <div class="kick" style="margin-bottom:8px"><%= t('done.code') %></div>
+      <div class="code-box">
+        <strong><%= o.code %></strong>
+        <button type="button" class="btn btn-ghost" style="padding:9px 16px;font-size:.74rem" data-copy="<%= o.code %>" data-copied-label="<%= t('common.copied') %>"><%= t('common.copy') %></button>
+      </div>
+      <p class="hint" style="margin-top:8px"><%= t('done.codeHint') %></p>
+    </div>
+
+    <div class="done-rows">
+      <div><span><%= t('order.yourDesign') %></span><b><%= d ? d.name : t('order.customTitle') %></b></div>
+      <div><span><%= t('order.package') %></span><b><%= t('packages.' + o.package + '.name') %></b></div>
+      <div><span><%= t('design.fillItems')[0] %></span><b><%= [o.name_a, o.name_b].filter(Boolean).join(' & ') %></b></div>
+      <% if (o.event_date) { %><div><span><%= t('order.date') %></span><b><%= o.event_date %></b></div><% } %>
+      <div><span><%= t('common.total') %></span><b><bdi dir="ltr"><%= money(o.total) %></bdi></b></div>
+    </div>
+
+    <div style="display:flex;gap:12px;flex-wrap:wrap">
+      <a class="btn btn-red" href="<%= waLink(waText) %>" target="_blank" rel="noopener"><%= t('done.open') %> ↗</a>
+      <a class="btn btn-ghost" href="<%= u('/') %>"><%= t('notFound.home') %></a>
+    </div>
+
+    <div>
+      <h2 style="font-size:1.5rem;margin-bottom:10px"><%= t('done.nextTitle') %></h2>
+      <ol class="done-steps">
+        <% for (const step of t('done.next')) { %><li><%= step %></li><% } %>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<%- include('partials/bottom') %>

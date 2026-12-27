@@ -1,0 +1,17 @@
+<%- include('partials/top', { title: t('nav.faq'), description: t('faq.title') }) %>
+
+<header class="phero">
+  <a class="back" href="<%= u('/') %>"><span class="arr">←</span> <%= config.brand.name %></a>
+  <h1 class="split" data-split><%= t('faq.title') %></h1>
+  <p class="lede reveal"><%= t('footer.orders') %></p>
+</header>
+
+<div class="wrap" style="padding-top:36px">
+  <div class="faq-tools reveal">
+    <input type="search" class="input" data-faq-search placeholder="<%= t('nav.faq') %>…" aria-label="<%= t('nav.faq') %>">
+  </div>
+</div>
+
+<%- include('partials/faq') %>
+<%- include('partials/cta') %>
+<%- include('partials/bottom') %>

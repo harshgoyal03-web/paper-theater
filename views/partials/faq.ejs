@@ -1,0 +1,21 @@
+<% const items = t('faq.items'); const list = typeof limit === 'number' ? items.slice(0, limit) : items; %>
+<section class="sec faq-sec" id="faq">
+  <div class="wrap faq-wrap">
+    <div class="faq-head">
+      <span class="idx reveal"><%= t('faq.index') %></span>
+      <h2 class="split" data-split><%= t('faq.title') %></h2>
+      <a class="btn btn-ghost reveal" href="<%= wa('general') %>" target="_blank" rel="noopener" data-lead="question"><%= t('common.ask') %> ↗</a>
+    </div>
+    <div class="faq-list">
+      <% list.forEach((f, i) => { %>
+        <details class="faq-item reveal" style="--d:<%= (i % 4) * .06 %>s">
+          <summary><span class="fq-n"><%= String(i + 1).padStart(2, '0') %></span><span class="fq-q"><%= f.q %></span><span class="fq-x" aria-hidden="true"></span></summary>
+          <div class="fq-a"><p><%= f.a %></p></div>
+        </details>
+      <% }) %>
+      <% if (typeof limit === 'number' && items.length > limit) { %>
+        <a class="more-link" href="<%= u('/faq/') %>"><%= t('nav.faq') %> <span class="arr">→</span></a>
+      <% } %>
+    </div>
+  </div>
+</section>

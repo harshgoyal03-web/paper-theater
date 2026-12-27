@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Admin Login — <%= config.brand.name %></title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="/img/favicon.svg?v=stage1" type="image/svg+xml">
+<link rel="stylesheet" href="/css/admin.css?v=1">
+</head>
+<body>
+<div class="login-shell">
+  <form class="login-card" method="post" action="/admin/login">
+    <div>
+      <div style="font-family:var(--mono);font-size:.68rem;letter-spacing:.2em;text-transform:uppercase;color:var(--aash)"><%= config.brand.name %></div>
+      <h1>Studio Admin</h1>
+    </div>
+    <% if (error) { %>
+      <div style="padding:10px 12px;border:1px solid #d45d70;background:#45151e;color:#ffd7dd;font-size:.84rem;border-radius:2px"><%= error %></div>
+    <% } %>
+    <div style="display:grid;gap:6px">
+      <label for="pw" style="font-size:.75rem;text-transform:uppercase;letter-spacing:.14em;color:var(--aash)">Password</label>
+      <input id="pw" name="password" type="password" class="adm-in" required autofocus>
+    </div>
+    <button type="submit" class="adm-btn wine" style="padding:11px">Sign in</button>
+    <a href="/en/" style="font-size:.78rem;color:var(--aash);text-align:center">← Storefront</a>
+  </form>
+</div>
+</body>
+</html>

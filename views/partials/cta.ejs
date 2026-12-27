@@ -1,0 +1,12 @@
+<section class="cta" id="cta">
+  <div class="cta-glow" aria-hidden="true"></div>
+  <div class="wrap">
+    <span class="kick reveal"><%= t('cta.kick') %></span>
+    <h2 class="split" data-split><%= t('cta.title') %></h2>
+    <p class="reveal"><%= t('cta.lede') %></p>
+    <div class="cta-actions reveal">
+      <a href="<%= page === 'home' ? '#catalog' : u('/#catalog') %>" class="btn btn-red"><%= t('cta.button') %></a>
+      <a href="<%= wa('general') %>" class="btn btn-dark" target="_blank" rel="noopener" data-lead="question"><%= t('cta.whatsapp') %> ↗</a>
+    </div>
+  </div>
+</section>

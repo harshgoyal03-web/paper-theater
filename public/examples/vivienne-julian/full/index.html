@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="en" class="is-intro">
+<head><meta name="robots" content="noindex">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Vivienne &amp; Julian · Our New Year’s Eve Wedding</title>
+<meta name="description" content="Join us on 31 December 2027 at 7 PM at Belvedere House, Long Island, for our wedding and a midnight toast.">
+<link rel="canonical" href="https://papertheater.studio/examples/vivienne-julian/full/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://papertheater.studio/examples/vivienne-julian/full/">
+<meta property="og:title" content="Vivienne &amp; Julian · Our New Year’s Eve Wedding">
+<meta property="og:description" content="31 December 2027 · 7 PM · Belvedere House, Long Island. Join us for our first dance and a midnight toast.">
+<meta property="og:image" content="https://papertheater.studio/examples/vivienne-julian/full/media/wedding-preview.jpg">
+<meta property="og:image:secure_url" content="https://papertheater.studio/examples/vivienne-julian/full/media/wedding-preview.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Vivienne and Julian’s first dance under a spotlight, 31 December 2027">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Vivienne &amp; Julian · Our New Year’s Eve Wedding">
+<meta name="twitter:description" content="31 December 2027 · 7 PM · Belvedere House, Long Island">
+<meta name="twitter:image" content="https://papertheater.studio/examples/vivienne-julian/full/media/wedding-preview.jpg">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0a0a0b">
+<meta name="format-detection" content="telephone=no, date=no, address=no">
+<link rel="preload" as="image" href="media/cover-v5-first.jpg">
+<link rel="stylesheet" href="invitation.css?v=4">
+</head>
+<body>
+
+<img class="bgv" src="media/bg-stars-v2.webp" alt="" aria-hidden="true">
+<canvas id="fly" aria-hidden="true"></canvas>
+
+<div class="cover" id="cover" role="button" tabindex="0" aria-label="A sky full of stars. Tap to open the invitation from Vivienne and Julian" data-block="cover">
+  <div class="cover__bot">
+    <p class="cover__blow">Touch the stars</p>
+    <p class="micro cover__or" id="coverOr">and the night begins</p>
+    <div class="meter" aria-hidden="true"><i id="meter"></i></div>
+  </div>
+  <button class="mic" id="mic" type="button" hidden>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+    <span id="micT">Tap here, then blow</span>
+  </button>
+</div>
+
+<header class="hero" id="hero" data-block="hero">
+  <div class="hero__box">
+    <video class="hero__v" id="film" src="media/cover-v5.mp4" poster="media/cover-v5-first.jpg" muted playsinline webkit-playsinline preload="auto" disablepictureinpicture aria-label="Stars, the words You are invited, a butterfly of light draws a ring and Vivienne and Julian dance in a beam of light"></video>
+    <img class="hero__still" src="media/cover-v5-first.jpg" alt="">
+    <canvas class="hero__seq" id="anim" aria-hidden="true"></canvas>
+    <img class="hero__last" src="media/cover-v5-last.jpg" alt="">
+    <div class="hero__names" aria-live="polite"><p class="micro">The wedding of</p><h1>Vivienne <span>&amp;</span> Julian</h1><p class="micro">31 · 12 · 2027</p></div>
+    <button type="button" id="replay" aria-label="Replay the first dance" hidden></button>
+  </div>
+</header>
+
+<main>
+
+  <section class="sec" id="letter" data-block="letter">
+    <div class="wrap">
+      <div class="head">
+        <div class="meta micro rv"><span class="num">01</span><span>The invitation</span></div>
+      </div>
+      <div class="inv rv" id="inv">
+        <article class="card" id="card">
+          <p class="micro" id="dear">Dear friends</p>
+          <h2 class="card__h">A night among<br>the stars</h2>
+          <p class="card__txt">On the last night of the year we are getting married. We would love to celebrate it the way it deserves: a full orchestra, a sea of champagne and everyone we love on one dance floor. Dress up, bring your best moves and stay with us until the stars fade.</p>
+          <p class="card__sig">Vivienne &amp; Julian</p>
+          <span class="perch" id="perch" data-size="20"></span>
+        </article>
+        <div class="vellum" id="vellum" role="button" tabindex="0" aria-label="Lift the vellum to read the invitation">
+          <p class="micro">The wedding of</p>
+          <p class="vellum__names">Vivienne<i>&amp;</i>Julian</p>
+          <p class="micro">31 · 12 · 2027</p>
+          <div class="vellum__hint"><svg viewBox="0 0 12 22" fill="none" stroke="#5c5446" stroke-width="1"><path d="M6 21V2M1 7l5-5 5 5"/></svg><p class="micro">Lift the vellum</p></div>
+        </div>
+      </div>
+      <button class="link inv__or" id="invOpen" type="button">Or tap to open</button>
+    </div>
+  </section>
+
+  <section class="sec center" id="when" data-block="date">
+    <div class="wrap">
+      <div class="head">
+        <div class="meta micro rv"><span class="num">02</span><span>Save the date</span></div>
+        <h2 class="disp disp--m rv">The last night<br>of the year</h2>
+      </div>
+      <div class="pull rv" id="pull">
+        <div class="pull__card" id="pullCard" role="button" tabindex="0" aria-label="Pull the card out of its case">
+          <p class="micro">Save the date</p>
+          <p class="pull__big">31.12</p>
+          <div class="meta micro"><span>Friday</span><span>2027</span><span>7 pm</span></div>
+          <span class="pull__tab" aria-hidden="true"><svg viewBox="0 0 10 12" fill="none" stroke="#7d6a45" stroke-width="1"><path d="M5 0v11M1 7l4 4 4-4"/></svg>Pull down</span>
+        </div>
+        <div class="pull__case">
+          <div class="meta meta--top micro"><span>No. 02</span><span>Private</span></div>
+          <p class="disp">Vivienne<br>&amp; Julian</p>
+          <p class="micro">Pull the card to see the date</p>
+        </div>
+      </div>
+      <p class="micro pull__hint">Hold the edge and pull it down</p>
+      <button class="link" id="pullOpen" type="button">Or tap to open</button>
+      <div class="after" id="after">
+        <p class="txt" style="margin-top:30px">We will see the New Year in together, on the dance floor.</p>
+        <button class="btn" id="calAdd" type="button">Add to my calendar</button>
+      </div>
+      <div class="cd stg" id="cd" aria-live="off">
+        <div><b data-cd="d">0</b><span class="micro">Days</span></div>
+        <div><b data-cd="h">0</b><span class="micro">Hours</span></div>
+        <div><b data-cd="m">0</b><span class="micro">Minutes</span></div>
+        <div><b data-cd="s">0</b><span class="micro">Seconds</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" data-block="plan">
+    <div class="wrap">
+      <div class="head">
+        <div class="meta micro rv"><span class="num">03</span><span>The evening</span></div>
+        <h2 class="disp disp--m rv">From champagne<br>to fireworks</h2>
+      </div>
+      <div class="plan" id="plan">
+        <div class="plan__rail"><i class="plan__beam"></i><i class="plan__dot"></i></div>
+        <div class="pi"><p class="micro">7:00 pm</p><p class="pi__h">Champagne tower</p><p class="txt">Arrive at the gate, the first glass is already poured.</p></div>
+        <div class="pi"><p class="micro">7:30 pm</p><p class="pi__h">Ceremony</p><p class="txt">On the terrace above the water, under the stars.</p></div>
+        <div class="pi"><p class="micro">8:30 pm</p><p class="pi__h">Dinner and the orchestra</p><p class="txt">A long table in the Crystal Room and a twelve piece jazz band.</p></div>
+        <div class="pi"><p class="micro">10:00 pm</p><p class="pi__h">Our first dance</p><p class="txt">Inside the ring of light. Then the floor belongs to you.</p></div>
+        <div class="pi"><p class="micro">11:59 pm</p><p class="pi__h">The countdown</p><p class="txt">Sixty seconds, everyone together, glasses up.</p></div>
+        <div class="pi"><p class="micro">12:00 am</p><p class="pi__h">Fireworks over the bay</p><p class="txt">And the party goes on until the last song.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec venue center" data-block="venue">
+    <div class="wrap">
+      <div class="head">
+        <div class="meta micro rv"><span class="num">04</span><span>The place</span></div>
+        <h2 class="disp disp--m rv">Belvedere<br>House</h2>
+      </div>
+      <div class="arch win" id="mapWin">
+        <iframe id="map" title="Map of Belvedere House" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+        <i class="arch__pin" aria-hidden="true"></i>
+      </div>
+      <div class="meta micro rv"><span>40.8718° N</span><span>73.5310° W</span></div>
+      <p class="venue__addr rv">12 Harbor Lane<br>Gold Coast, Long Island</p>
+      <p class="txt rv">Valet parking at the gate. A shuttle leaves The Plaza in Manhattan at 6 pm and brings everyone back after midnight.</p>
+      <a class="btn rv" id="route" href="#" target="_blank" rel="noopener">Get directions</a>
+    </div>
+  </section>
+
+  <section class="sec" data-block="dress">
+    <div class="wrap">
+      <div class="head">
+        <div class="meta micro rv"><span class="num">05</span><span>Dress code</span></div>
+        <h2 class="disp disp--m rv">Black tie,<br>roaring twenties</h2>
+      </div>
+      <p class="txt rv">Touch a colour and watch it catch the light.</p>
+      <div class="chips rv" id="chips">
+        <div class="chip" role="button" tabindex="0" data-c="22,22,26"><canvas></canvas><span class="micro">Black</span></div>
+        <div class="chip" role="button" tabindex="0" data-c="34,44,82"><canvas></canvas><span class="micro">Midnight</span></div>
+        <div class="chip" role="button" tabindex="0" data-c="196,160,86"><canvas></canvas><span class="micro">Gold</span></div>
+        <div class="chip" role="button" tabindex="0" data-c="228,212,178"><canvas></canvas><span class="micro">Champagne</span></div>
+        <div class="chip" role="button" tabindex="0" data-c="196,200,210"><canvas></canvas><span class="micro">Silver</span></div>
+      </div>
+      <div class="dress stg">
+        <div><h3>For her</h3><p class="txt">Sequins, fringe, feathers, pearls and long gloves.</p></div>
+        <div><h3>For him</h3><p class="txt">A tuxedo, a bow tie and polished shoes.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" data-block="details">
+    <div class="wrap">
+      <div class="head">
+        <div class="meta micro rv"><span class="num">06</span><span>Good to know</span></div>
+        <h2 class="disp disp--m rv">Little notes</h2>
+      </div>
+      <div class="notes stg">
+        <div class="note"><span class="num">I</span><div><h3>Grown ups only</h3><p class="txt">We love your little ones, and this one night we would like you to rest and dance till morning.</p></div></div>
+        <div class="note"><span class="num">II</span><div><h3>Gifts</h3><p class="txt">Your company is the gift. If you would like to add something, a contribution to our honeymoon in Lisbon would make us very happy.</p></div></div>
+        <div class="note"><span class="num">III</span><div><h3>Phones away</h3><p class="txt">During the vows only. Our photographer will catch every moment, and after that film as much as you like.</p></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="rsvp" data-block="rsvp">
+    <div class="wrap">
+      <div class="rsvp" id="rsvpBox">
+        <div class="head">
+          <div class="meta micro"><span class="num">07</span><span>Reply by 1 November</span></div>
+          <h2 class="disp disp--m" id="rsvpT">Will you<br>join us?</h2>
+        </div>
+        <form id="form" novalidate>
+          <div class="f">
+            <label for="gName">Your full name</label>
+            <input class="in" id="gName" name="name" autocomplete="name" required aria-describedby="gNameErr">
+            <p class="err" id="gNameErr" hidden>Please write your name so we know who replied</p>
+          </div>
+          <fieldset class="f">
+            <legend>Will you come?</legend>
+            <div class="choice">
+              <label><input type="radio" name="come" value="yes"><span>With pleasure</span></label>
+              <label><input type="radio" name="come" value="no"><span>Sadly, no</span></label>
+              <label><input type="radio" name="come" value="later"><span>I’ll reply later</span></label>
+            </div>
+            <p class="err" id="comeErr" hidden>Please choose one option</p>
+          </fieldset>
+          <div class="only-yes">
+            <div class="f">
+              <label for="plus">Coming with me</label>
+              <input class="in" id="plus" name="plus" placeholder="Partner’s full name" autocomplete="off">
+              <small>Leave empty if you are coming alone</small>
+            </div>
+            <fieldset class="f">
+              <legend>Main course</legend>
+              <div class="choice">
+                <label><input type="radio" name="menu" value="Beef"><span>Beef</span></label>
+                <label><input type="radio" name="menu" value="Fish"><span>Fish</span></label>
+                <label><input type="radio" name="menu" value="Vegetarian"><span>Vegetarian</span></label>
+                <label><input type="radio" name="menu" value="Vegan"><span>Vegan</span></label>
+              </div>
+            </fieldset>
+            <div class="f">
+              <label for="food">Allergies or dietary needs</label>
+              <input class="in" id="food" name="food" placeholder="For example, no shellfish">
+            </div>
+            <fieldset class="f">
+              <legend>At midnight I’ll raise</legend>
+              <div class="choice">
+                <label><input type="checkbox" name="drink" value="Champagne"><span>Champagne</span></label>
+                <label><input type="checkbox" name="drink" value="Gin fizz"><span>Gin fizz</span></label>
+                <label><input type="checkbox" name="drink" value="Whiskey sour"><span>Whiskey sour</span></label>
+                <label><input type="checkbox" name="drink" value="Wine"><span>Wine</span></label>
+                <label><input type="checkbox" name="drink" value="No alcohol"><span>No alcohol</span></label>
+              </div>
+            </fieldset>
+            <fieldset class="f">
+              <legend>Getting there</legend>
+              <div class="choice">
+                <label><input type="checkbox" name="trip" value="By car, valet"><span>By car, valet</span></label>
+                <label><input type="checkbox" name="trip" value="Shuttle there"><span>Shuttle from The Plaza</span></label>
+                <label><input type="checkbox" name="trip" value="Shuttle back"><span>Shuttle back</span></label>
+              </div>
+            </fieldset>
+            <div class="f">
+              <label for="song">A song that gets you dancing</label>
+              <input class="in" id="song" name="song" placeholder="Artist and song">
+            </div>
+          </div>
+          <div class="f">
+            <label for="phone">Phone for reminders</label>
+            <input class="in" id="phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="+1 000 000 0000">
+            <small>Your reply stays in this browser. This preview does not send replies to the couple.</small>
+          </div>
+          <div class="f">
+            <label for="msg">A wish for the couple</label>
+            <textarea class="in" id="msg" name="msg"></textarea>
+          </div>
+          <button class="btn btn--fill btn--wide" type="submit">Send my reply</button>
+        </form>
+        <div class="done" id="done" role="status" tabindex="-1">
+          <p class="lead" id="doneP">Preview only. Your reply stays in this browser.</p>
+          <div class="ticket" id="ticket" hidden>
+            <span class="micro">Admit</span>
+            <span class="ticket__name" id="tkName"></span>
+            <span class="ticket__plus" id="tkPlus"></span>
+            <dl class="ticket__grid">
+              <div><dt>DATE</dt><dd>31.12.2027</dd></div>
+              <div><dt>TIME</dt><dd>7:00 pm</dd></div>
+              <div class="w"><dt>PLACE</dt><dd>Belvedere House, Long Island</dd></div>
+            </dl>
+          </div>
+          <button class="btn btn--fill btn--wide" id="tkSave" type="button" hidden>Save the ticket to my phone</button>
+          <p><button class="link" id="again" type="button" style="margin-top:16px">Change my reply</button></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" data-block="faq">
+    <div class="wrap">
+      <div class="head">
+        <div class="meta micro rv"><span class="num">08</span><span>Questions</span></div>
+      </div>
+      <div class="faq stg">
+        <details><summary>Where can we stay?<i></i></summary><p class="txt">We hold rooms at The Harbor Inn, ten minutes from the house, until the first of December. Mention our names when you book.</p></details>
+        <details><summary>Will it be cold?<i></i></summary><p class="txt">The party is indoors, the ceremony is on a heated terrace. Bring a wrap or a fur stole for the fireworks.</p></details>
+        <details><summary>Can I bring a plus one?<i></i></summary><p class="txt">If your invitation is addressed to you and a guest, of course. Write their name in your reply.</p></details>
+        <details><summary>Who can I call on the night?<i></i></summary><p class="txt">Our planner Josephine: <a href="tel:+10000000000">+1 000 000 0000</a>. She will look after you all evening.</p></details>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec end center" data-block="end">
+    <div class="wrap">
+      <h2 class="disp end__names rv">See you<br>under<br>the stars</h2>
+      <div class="meta micro rv"><span>Vivienne &amp; Julian</span><span>31.12.2027</span></div>
+      <button class="link rv" id="release" type="button">Release the butterflies</button>
+      <div class="share-invitation rv">
+        <a id="whatsapp" class="btn" href="https://wa.me/?text=*Vivienne%20%26%20Julian*%0A%0AWe%E2%80%99re%20getting%20married!%20We%E2%80%99d%20love%20to%20ring%20in%20the%20New%20Year%20with%20you%20on%20the%20dance%20floor.%20%F0%9F%A5%82%0A%0AFriday%2C%2031%20December%202027%20%C2%B7%207%20PM%0ABelvedere%20House%2C%20Long%20Island%0A%0AOpen%20our%20invitation%0Ahttps%3A%2F%2Fpapertheater.studio%2Fexamples%2Fvivienne-julian%2Ffull%2F" target="_blank" rel="noopener noreferrer">
+          <svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3.5 17A10 10 0 1 1 7 20.65L2.1 22Z"/>
+            <path d="M8.3 6.7c-.6 0-1.8 1.1-1.8 2.6 0 3.1 5.3 8.15 8.53 8.15 1 0 2.27-.72 2.47-1.8l.08-.98-3.18-1.53-1.21 1.44a9.2 9.2 0 0 1-3.86-3.73l1.24-1.41-1.3-2.74Z"/>
+          </svg>
+          Share on WhatsApp
+        </a>
+      </div>
+    </div>
+  </section>
+</main>
+<small class="made">Made with <a href="https://onthelist.run/en/?design=starlight-vows" target="_blank" rel="noopener">invitations agency</a>. Want one like this?</small>
+
+<div class="dock" id="dock"><a class="btn" href="#rsvp">Reply to the invitation</a></div>
+
+<script src="butterflies.js?v=4"></script>
+<script src="opening.js"></script>
+<script src="invitation.js?v=4"></script>
+<script src="../../shared/catalogue.js"></script></body>
+</html>

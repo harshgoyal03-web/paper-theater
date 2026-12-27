@@ -1,0 +1,32 @@
+<%- include('head') %>
+<body class="page-<%= page %>">
+<% const menu=[[u('/#catalog'),'Invitations'], [u('/?design=greeting-cards#catalog'),'Greeting cards'], [u('/#how'),t('nav.how')], [u('/#formats'),t('nav.packages')], [u('/#faq'),t('nav.faq')]] %>
+<nav class="nav" id="nav">
+  <div class="nav-in">
+    <a href="<%= u('/') %>" class="brand" aria-label="<%= config.brand.name %> — Digital Invitation House"><%- include('logo') %></a>
+    <div class="nav-links">
+      <% menu.forEach(([href,name])=>{ %><a href="<%= href %>"><%= name %></a><% }) %>
+    </div>
+    <button class="account" type="button" data-show="access" aria-label="My invitation">
+      <svg width="19" height="19" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.45" aria-hidden="true"><circle cx="12" cy="7" r="4"/><path d="M4.5 21v-2a7.5 7.5 0 0 1 15 0v2"/></svg><span>My invitation</span>
+    </button>
+    <button class="burger" id="burger" aria-label="<%= t('nav.menu') %>" aria-expanded="false" aria-controls="mmenu"><span></span><span></span></button>
+  </div>
+  <div class="mmenu" id="mmenu" hidden inert>
+    <% [...menu,[u('/contact/'),studio.contact]].forEach(([link,label],i)=>{ %>
+      <a href="<%= link %>"><span>0<%= i+1 %></span><%= label %></a>
+    <% }) %>
+  </div>
+</nav>
+<dialog class="letter" id="access" aria-labelledby="access-title">
+  <form class="writing" id="access-form">
+    <button class="dismiss" type="button" aria-label="<%= t('nav.close') %>">×</button>
+    <img src="/img/logo-emblem.svg?v=stage1" width="84" height="68" loading="lazy" alt="">
+    <h2 id="access-title">My invitation</h2>
+    <p>Paste your invitation link, guest replies link, or order code.</p>
+    <input class="input" required aria-label="Studio link or order code" placeholder="Paste link or order code (e.g. meera-rohan)" autocomplete="off" type="text">
+    <button class="btn btn-red btn-block">Open ↗</button>
+    <a href="<%= u('/contact/') %>">Need help finding your link?</a>
+  </form>
+</dialog>
+<main id="main">

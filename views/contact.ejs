@@ -1,0 +1,72 @@
+<%- include('partials/top', { title: t('contact.title'), description: t('contact.lede') }) %>
+
+<header class="phero">
+  <a class="back" href="<%= u('/') %>"><span class="arr">←</span> <%= config.brand.name %></a>
+  <h1 class="split" data-split><%= t('contact.title') %></h1>
+  <p class="lede reveal"><%= t('contact.lede') %></p>
+</header>
+
+<section class="contact-grid">
+  <a class="ccard wa reveal" href="<%= wa('general') %>" target="_blank" rel="noopener" data-lead="question">
+    <span class="kick"><%= t('contact.whatsapp') %></span>
+    <strong><%= t('contact.open') %> ↗</strong>
+    <p><%= t('contact.whatsappD') %></p>
+  </a>
+  <a class="ccard reveal" style="--d:.08s" href="mailto:<%= config.brand.email %>">
+    <span class="kick"><%= t('contact.email') %></span>
+    <strong><%= config.brand.email %></strong>
+    <p><%= t('contact.lede') %></p>
+  </a>
+  <a class="ccard reveal" style="--d:.16s" href="https://instagram.com/<%= config.brand.instagram %>" target="_blank" rel="noopener">
+    <span class="kick"><%= t('contact.instagram') %></span>
+    <strong>@<%= config.brand.instagram %></strong>
+    <p><%= t('contact.instagramD') %></p>
+  </a>
+</section>
+
+<section class="blocks">
+  <div class="block reveal">
+    <div><h2><%= t('contact.whatsapp') %></h2></div>
+    <div>
+      <form class="wa-composer" id="waComposer" data-wa-base="https://wa.me/<%= config.whatsapp %>" data-brand="<%= config.brand.name %>">
+        <h2><%= t('contact.open') %></h2>
+        <p><%= t('footer.orders') %></p>
+        <div class="form-grid">
+          <div class="field">
+            <label for="waTopic"><%= t('order.eventType') %></label>
+            <select id="waTopic" name="topic" class="input">
+              <option value="New invitation order"><%= t('common.create') %></option>
+              <option value="Personalise a catalogue design"><%= t('packages.custom.name') %></option>
+              <option value="Existing order / changes"><%= t('done.code') %></option>
+              <option value="General question"><%= t('nav.faq') %></option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="waCode"><%= t('done.code') %> (<%= t('common.optional') %>)</label>
+            <input id="waCode" name="code" type="text" class="input" placeholder="CS-4F9A2C">
+          </div>
+          <div class="field full">
+            <label for="waMsg"><%= t('nav.message') %></label>
+            <textarea id="waMsg" name="message" class="input" placeholder="…"><%= ['Happy Birthday','Congratulations','Thank You'].includes(query.card) ? 'Please personalise a '+query.card+' greeting card for me.' : '' %></textarea>
+          </div>
+        </div>
+        <div style="margin-top:16px">
+          <button type="submit" class="btn btn-red"><%= t('contact.open') %> ↗</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="block reveal">
+    <div><h2><%= t('contact.beforeTitle') %></h2></div>
+    <div><p><%= t('contact.beforeText') %></p></div>
+  </div>
+
+  <div class="block reveal">
+    <div><h2><%= t('contact.quickTitle') %></h2></div>
+    <div><p><%= t('contact.quickText') %></p></div>
+  </div>
+</section>
+
+<%- include('partials/cta') %>
+<%- include('partials/bottom') %>

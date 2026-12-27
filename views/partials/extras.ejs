@@ -1,0 +1,16 @@
+<% const featured=designs.find(d=>d.example); if(featured){ %>
+<section class="sec alt" id="inside">
+  <div class="wrap">
+    <div class="sec-head"><div><span class="idx">Inside the invitation</span><h2>One link for every guest</h2></div>
+    <p>Try each section of the sample invitation. Your designer can adapt it to your celebration.</p></div>
+    <div class="walkthrough">
+      <div class="controls">
+        <% [['Welcome letter','Introduce your celebration with a personal note.'],['Date and time','Give guests the details they need to plan ahead.'],['Schedule','Show guests what is planned for the day.'],['Venue','Share the location and arrival details.']].forEach(([a,b],i)=>{ %>
+        <button type="button" aria-pressed="<%= !i %>" data-page="<%= i %>"><small>0<%= i+1 %></small><span><b><%= a %></b><span><%= b %></span></span>↗</button>
+        <% }) %>
+      </div>
+      <%- include('example-frame',{featured,lazy:true}) %>
+    </div>
+  </div>
+</section>
+<% } %>
