@@ -22,7 +22,7 @@ export const projects = [
     slug: 'temple-of-light', name: 'Ram Mandir – Temple of Light', couple: 'Ananya & Kabir', theme: 'marigold', style: 'Classic',
     mood: 'Temple doors open to a thousand diyas and a blessing on a hand-rolled scroll',
     cover: 'full/media/night.webp', opening: 'full/media/temple-light.mp4',
-    preview: 'full/?preview=1&v=ram-mandir-2', url: 'full/?v=ram-mandir-2',
+    preview: 'full/?preview=1',
   },
   {
     slug: 'pearl-letter', name: 'Pearl Letter', couple: 'Anaya & Aarav', theme: 'pearl', style: 'Classic',

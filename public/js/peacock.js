@@ -77,8 +77,9 @@
     const studioLink = !u.searchParams.has('k') && (u.origin === location.origin ||
       ['https://papertheater.studio', 'https://www.papertheater.studio'].includes(u.origin));
     const sample = studioLink && /^\/examples\/([\w-]+)\/(?:full\/?)?$/.exec(u.pathname);
-    if (sample && document.querySelector('[data-slug="' + sample[1] + '"]')) {
-      location.assign('/examples/' + sample[1] + '/full/' + u.search + u.hash);
+    const card = sample && document.querySelector('[data-slug="' + sample[1] + '"][data-product]');
+    if (card) {
+      location.assign(JSON.parse(card.dataset.product).demoUrl + u.hash);
       return;
     }
     if(studioLink && /^\/(i\/[\w-]+|replies\/[\w-]+(?:\/access)?|(?:en|es|ar|ru)\/manage\/[\w-]+(?:\/access)?)\/?$/.test(u.pathname)) location.assign(u.pathname+u.search+u.hash);

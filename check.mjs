@@ -67,10 +67,14 @@ if(process.argv.includes('--live')) {
   for (const d of live) {
     assert(home.includes('data-slug="'+d.slug+'"'),d.slug);
     assert(sitemap.includes(site+'/en/designs/'+d.slug+'/'),d.slug);
-    const path = d.example.url;
-    const html = await page(path);
-    const local = readFileSync('public'+new URL(path,site).pathname+'index.html','utf8');
-    assert(html.replaceAll('\r','')===local.replaceAll('\r',''),'Live page differs from local '+path);
-    console.log('Verified',site+path);
+    const card = home.split('data-slug="' + d.slug + '"')[1].split('</article>')[0];
+    for (const path of [d.example.url, d.example.preview]) {
+      assert(card.includes(path.replaceAll('&','&amp;')), 'Incorrect catalogue link for ' + d.slug);
+      const html = await page(path);
+      const file = new URL(path, site).pathname;
+      const local = readFileSync('public' + file + (file.endsWith('/') ? 'index.html' : ''), 'utf8');
+      assert(html.replaceAll('\r','')===local.replaceAll('\r',''),'Live page differs from local '+path);
+    }
+    console.log('Verified full invitation and preview', d.slug);
   }
 }

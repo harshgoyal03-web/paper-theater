@@ -1,4 +1,16 @@
 import { projects } from './studio.js';
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+
+// Compute once at startup. A changed page gets a fresh URL without evicting unchanged videos.
+function samplePage(path) {
+  const page = new URL(path, 'https://papertheater.studio');
+  const file = page.pathname + (page.pathname.endsWith('/') ? 'index.html' : '');
+  const html = readFileSync(new URL('../public' + file, import.meta.url), 'utf8').replaceAll('\r', '');
+  page.searchParams.set('v', createHash('sha256').update(html).digest('hex').slice(0, 12));
+  return page.pathname + page.search;
+}
+
 
 // Themes are shared by catalogue designs and the personalized invitation renderer.
 const themes = {
@@ -17,7 +29,7 @@ export const designs = projects.map((project, index) => {
     initialStatus: 'live', initialPosition: index + 1,
     media: { cover: folder + project.cover, video: '', opening: '' },
     example: {
-      url: folder + (project.url || 'full/'), preview: folder + project.preview,
+      url: samplePage(folder + 'full/'), preview: samplePage(folder + project.preview),
       opening: folder + project.opening, webm: project.webm ? folder + project.webm : '',
     },
   };

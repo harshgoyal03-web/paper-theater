@@ -6,9 +6,9 @@ This is the shared Node 24, Express, EJS and PostgreSQL project for the producti
 
 ## Current handoff
 
-- **27 Dec 2026 · Codex, in progress.** Owner authorized old order and upload cleanup, removal of obsolete links and all 13 coming-soon listings, and publishing five live designs with security hardening.
-- **Live.** Heroku v10. Verified a private pre-cleanup recovery point. No database deletions yet.
-- **Checks.** An isolated PostgreSQL test verified a ZIP, HTML, video range requests, in-page RSVP updates and all five detail and order pages. Next deploy, verify live flows and perform the bounded cleanup.
+- **27 Dec 2026 · Codex.** Authorized security release and launch cleanup. Heroku v11 (6824972) is live. The bounded production transaction removed previous records and 13 retired listings. Confirmed zero orders, replies, uploaded files and leads, with five designs remaining. A recovery backup was taken in Heroku.
+- **Verified.** Isolated PostgreSQL uploads, video ranges, RSVP edits and 60 HTTP checks passed. Cloudflare had stale sample HTML on three unversioned paths. Fresh URLs matched all five.
+- **Next.** Publish automatic page versions and verify public links, filters and previews.
 
 ## Working with both editors
 
