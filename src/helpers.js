@@ -77,7 +77,7 @@ export function locals(req, res, lang) {
     altPath: (l) => `/${l}${rest}`,
     absUrl,
     canonicalUrl: absUrl(canonicalPath),
-    ogImageUrl: absUrl('/img/paper-theater.png?v=walnut1'),
+    ogImageUrl: absUrl('/img/paper-theater.jpg?v=pt2'),
     path: req.path,
     wa: (key, extra) => waLink(t(`wa.${key}`, extra)),
   });
