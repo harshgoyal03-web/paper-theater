@@ -1,6 +1,6 @@
 import 'express-async-errors';
 import './src/db.js';
-import { safeEq } from './src/helpers.js';
+import { mountPreview } from './src/preview.js';
 import express from 'express';
 import exampleRedirects from './src/example-redirects.json' with { type: 'json' };
 import path from 'node:path';
@@ -38,16 +38,9 @@ if (!['staging','production'].includes(process.env.PT_MODE) ||
     (staging && !process.env.PREVIEW_PASSWORD)) throw Error('Missing required server settings');
 app.use((req,res,next)=>{
   if (process.env.DYNO && !req.secure) return res.status(403).end();
-  if (staging) {
-    res.set({'X-Robots-Tag':'noindex, nofollow','Cache-Control':'private, no-store'});
-    const expected = 'Basic ' + Buffer.from('preview:' + process.env.PREVIEW_PASSWORD).toString('base64');
-    if (!safeEq(req.get('authorization') || '', expected)) {
-      return res.status(401).set('WWW-Authenticate','Basic realm="Paper Theater Preview"').end();
-    }
-    if (!['HEAD','GET','OPTIONS'].includes(req.method) && req.path!=='/admin/login' && req.path!=='/admin/logout') return res.status(403).end();
-  }
   next();
 });
+if (staging) mountPreview(app);
 
 // Preserve shared invitations, QR codes and query strings on the old address.
 // Only enable this on the production domain, leaving local previews independent.
@@ -134,3 +127,4 @@ function shutdown(sig) {
 }
 process.on('SIGTERM', () => shutdown('SIGTERM'));
 process.on('SIGINT', () => shutdown('SIGINT'));
+

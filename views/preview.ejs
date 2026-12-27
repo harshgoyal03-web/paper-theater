@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Private preview · Paper Theater</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100svh;display:grid;place-items:center;padding:22px;background:#0b393f;color:#133940;font:16px/1.5 system-ui,sans-serif}
+main{width:min(100%,410px);padding:clamp(26px,6vw,44px);background:#fff5e9;box-shadow:0 14px 45px #03171944;outline:1px solid #c89771;outline-offset:-9px}
+img{display:block;margin:0 auto 24px;width:70%;max-height:96px;object-fit:contain}
+h1{font:normal 34px/1.15 Georgia,serif;text-align:center;margin:0}
+p{margin:10px 0 28px;text-align:center;font-size:14px}
+label{font-size:14px;font-weight:600}
+input,button{display:block;width:100%;font:inherit;min-height:48px;border-radius:5px;padding:10px 13px}
+input{margin:6px 0 14px;border:1px solid #928270;background:#fffcf7}
+button{background:#0b393f;color:white;border:0;cursor:pointer;font-weight:600}
+button:hover{background:#155359}
+:focus-visible{outline:3px solid #ba536b;outline-offset:3px}
+[role=alert]{color:#972642;font-size:14px;text-align:left;margin:0 0 14px}
+</style>
+</head>
+<body>
+<main>
+<img alt="Paper Theater" src="data:image/webp;base64,<%= logo %>">
+<h1>Private preview</h1>
+<p>Browse the invitations in read-only mode.</p>
+<form action="/_preview/login" method="post">
+<label for="password">Preview password</label>
+<input id="password" name="password" type="password" autocomplete="current-password" autocapitalize="none" spellcheck="false" required>
+<% if (error) { %><p role="alert"><%= error %></p><% } %>
+<button type="submit">Open preview</button>
+</form>
+</main>
+</body>
+</html>

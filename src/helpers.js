@@ -30,7 +30,7 @@ export const safeBackQuery = (v) => {
   return m && VALID_STATUSES.includes(m[1]) ? `?status=${m[1]}` : '';
 };
 
-export function createRateLimit({ windowMs, max }) {
+export function createRateLimit({ windowMs, max, onLimit }) {
   const hits = new Map();
   const sweep = setInterval(() => {
     const now = Date.now();
@@ -50,6 +50,7 @@ export function createRateLimit({ windowMs, max }) {
     if (entry.count > max) {
       const retrySec = Math.max(1, Math.ceil((entry.resetAt - now) / 1000));
       res.set('Retry-After', String(retrySec));
+      if (onLimit) return onLimit(res);
       if (req.path.startsWith('/api/')) {
         return res.status(429).json({ error: 'Too many requests. Please wait a moment and try again.' });
       }
@@ -166,3 +167,4 @@ export function buildIcs(o) {
     `DESCRIPTION:${icsEsc(t('invite.invited'))}`, 'END:VEVENT', 'END:VCALENDAR',
   ].join('\r\n');
 }
+
