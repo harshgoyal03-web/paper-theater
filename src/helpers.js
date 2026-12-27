@@ -101,24 +101,6 @@ export function orderMessage(t, o, d) {
   });
 }
 
-export function sampleInvitation(t, d) {
-  const wedding = d.occ === 'wedding';
-  const date = new Date(Date.now() + 1000 * 60 * 60 * 24 * 120);
-  const iso = date.toISOString().slice(0, 10);
-  const prog = t(wedding ? 'invite.sampleProgramme' : 'invite.sampleBirthdayProgramme');
-  return {
-    occ: d.occ, a: d.sample.a, b: d.sample.b || '', age: d.sample.age || '',
-    date: iso, time: wedding ? '16:00' : '19:00',
-    venueName: t('invite.sampleVenue').split(',')[0], venueAddress: t('invite.sampleVenue'), mapLink: '',
-    message: t('invite.sampleMessage'),
-    programme: prog.map(([title, time, details]) => ({ title, time, details })),
-    dress: t('invite.sampleDress'), gifts: '', children: '', photos: '', contactName: '', contactPhone: '',
-    faq: [], rsvp: true,
-    questionnaire: { companion: true, children: true, meal: 'Meat, Fish, Vegetarian', drink: '', replyBy: '' },
-    music: 'template', musicUrl: '', calendarUrl: '',
-  };
-}
-
 export function orderInvitation(t, o, d) {
   const det = o.details || {};
   return {

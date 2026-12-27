@@ -1,31 +1,31 @@
 // Paths are relative to each design's directory in public/examples.
 export const projects = [
   {
-    slug: 'ananya-kabir', name: 'Crimson Curtain', couple: 'Ananya & Kabir', base: 'crimson-seal',
+    slug: 'ananya-kabir', name: 'Crimson Curtain', couple: 'Ananya & Kabir', theme: 'crimson', style: 'Romantic',
     mood: 'Red glitter, velvet curtains and a grand first dance',
     cover: 'media/film-ruby-first.jpg', opening: 'full/media/film-ruby2.mp4',
     preview: 'index.html', webm: 'opening.webm',
   },
   {
-    slug: 'vivienne-julian', name: 'Midnight Encore', couple: 'Vivienne & Julian', base: 'starlit-garden',
+    slug: 'vivienne-julian', name: 'Midnight Encore', couple: 'Vivienne & Julian', theme: 'midnight', style: 'Glamorous',
     mood: 'A starlit celebration with glowing butterflies of light',
     cover: 'full/media/cover-v5-first.jpg', opening: 'full/media/cover-v5.mp4',
     preview: 'index.html', webm: 'opening.webm',
   },
   {
-    slug: 'aarav-meera', name: 'Jaipur Courtyard', couple: 'Aarav & Meera', base: 'marigold-vows',
+    slug: 'aarav-meera', name: 'Jaipur Courtyard', couple: 'Aarav & Meera', theme: 'marigold', style: 'Classic',
     mood: 'A royal courtyard wedding in Jaipur with a cinematic door opening',
     cover: 'full/assets/opening-royal-grace-demo.webp', opening: 'full/assets/demo-royal-grace.mp4',
     preview: 'full/?preview=1',
   },
   {
-    slug: 'temple-of-light', name: 'Ram Mandir – Temple of Light', couple: 'Ananya & Kabir', base: 'marigold-vows',
+    slug: 'temple-of-light', name: 'Ram Mandir – Temple of Light', couple: 'Ananya & Kabir', theme: 'marigold', style: 'Classic',
     mood: 'Temple doors open to a thousand diyas and a blessing on a hand-rolled scroll',
     cover: 'full/media/night.webp', opening: 'full/media/temple-light.mp4',
     preview: 'full/?preview=1&v=ram-mandir-2', url: 'full/?v=ram-mandir-2',
   },
   {
-    slug: 'pearl-letter', name: 'Pearl Letter', couple: 'Anaya & Aarav', base: 'pearl-letter',
+    slug: 'pearl-letter', name: 'Pearl Letter', couple: 'Anaya & Aarav', theme: 'pearl', style: 'Classic',
     mood: 'Scarlet romance, pearl strands and a letter that unfolds',
     cover: 'full/film-last.jpg', opening: 'full/film.mp4',
     preview: 'full/?preview=1',

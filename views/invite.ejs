@@ -31,11 +31,6 @@
     --iacc:<%= pal.accent %>; --iseal:<%= pal.seal %>; --iseal-ink:<%= pal.sealInk %>; --iflap:<%= pal.flap %>;
   }
 
-  <% if(['ivory-plume','blush-fifteen','midnight-masque'].includes(d?.slug)){ %>
-    body.inv-body{color:var(--iink)}
-    .env-kicker,.inv-eyebrow,.inv-names .amp,.inv-age,.env-tap{color:var(--iink);opacity:1}
-    .inv-pill-btn,.env-skip{background:#28201d;color:white}
-  <% } %>
 </style>
 </head>
 <body class="inv-body<%= skipIntro ? '' : ' is-locked' %>"

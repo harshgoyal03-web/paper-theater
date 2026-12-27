@@ -49,7 +49,7 @@
         <div class="ord-dmeta">
           <span class="kick"><%= t('order.yourDesign') %> · <%= t('common.' + d.occ) %></span>
           <strong><%= d.name %></strong>
-          <a href="<%= u('/demo/' + d.slug + '/') %>" target="_blank" rel="noopener"><%= t('common.viewDemo') %></a>
+          <a href="<%= d.example.url %>" target="_blank" rel="noopener"><%= t('common.viewDemo') %></a>
         </div>
       </div>
     <% } %>

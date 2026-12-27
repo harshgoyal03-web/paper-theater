@@ -35,7 +35,7 @@ export async function catalogue({ includeHidden = false } = {}) {
   const state = Object.fromEntries((await all(`SELECT * FROM design_state`)).map((r) => [r.slug, r]));
   return designs
     .map((d) => ({ ...d, status: state[d.slug]?.status || 'soon', position: state[d.slug]?.position ?? 99, isNew: !!state[d.slug]?.is_new }))
-    .filter((d) => includeHidden || d.status !== 'hidden')
+    .filter((d) => includeHidden || d.status === 'live')
     .sort((a, b) => a.position - b.position)
     .map((d, i) => ({ ...d, num: String(i + 1).padStart(2, '0') }));
 }

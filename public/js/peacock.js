@@ -74,17 +74,13 @@
     }
     let u;
     try{u=new URL(raw,location.origin)}catch(_){link.setCustomValidity('Enter a valid invitation link, replies link, or order code.');link.reportValidity();return}
-    // Resolve saved Paper Theater links on the current site after the domain change.
-    const studioLink = u.origin === location.origin ||
-      ['https://papertheater.up.railway.app', 'https://papertheater.studio', 'https://www.papertheater.studio'].includes(u.origin);
-    const samples = {
-      'aarav-meera-jaipur.heapedaphid18.chatgpt.site':'aarav-meera',
-      'ananya-sharma-and-kabir-mehta-wedding-jaipur-12-december-2027.heapedaphid18.chatgpt.site':'ananya-kabir',
-      'vivienne-julian.heapedaphid18.chatgpt.site':'vivienne-julian'
-    };
-    const slug = Object.hasOwn(samples,u.hostname) ? samples[u.hostname] :
-      [...Object.values(samples),'temple-of-light','pearl-letter'].find(id=>studioLink && u.pathname.startsWith('/examples/'+id+'/'));
-    if(slug){location.assign('/examples/'+slug+'/full/'+u.search+u.hash);return}
+    const studioLink = !u.searchParams.has('k') && (u.origin === location.origin ||
+      ['https://papertheater.studio', 'https://www.papertheater.studio'].includes(u.origin));
+    const sample = studioLink && /^\/examples\/([\w-]+)\/(?:full\/?)?$/.exec(u.pathname);
+    if (sample && document.querySelector('[data-slug="' + sample[1] + '"]')) {
+      location.assign('/examples/' + sample[1] + '/full/' + u.search + u.hash);
+      return;
+    }
     if(studioLink && /^\/(i\/[\w-]+|replies\/[\w-]+(?:\/access)?|(?:en|es|ar|ru)\/manage\/[\w-]+(?:\/access)?)\/?$/.test(u.pathname)) location.assign(u.pathname+u.search+u.hash);
     else {link.setCustomValidity('Enter the complete invitation link, replies link, or order code from Paper Theater.');link.reportValidity()}
   });
@@ -120,35 +116,22 @@
   }
   modes.forEach(b=>b.onclick=()=>mode(b.dataset.mode));
   all('.greeting').forEach(b=>b.onclick=()=>b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true'));
-  const styles={'aarav-meera':1,'ananya-kabir':2,'vivienne-julian':4,'temple-of-light':1,
-    'ivory-plume':1,'crimson-seal':2,'silver-script':3,'ribbon-box':2,'rosewood-lace':2,
-    'midnight-masque':4,'pearl-letter':1,'starlit-garden':4,'marigold-vows':1,
-    'velvet-keyhole':2,'candle-glow':1,'blush-fifteen':2,'azure-lake':3,'golden-hour':4
-  };
   const cards=all('#mag .mag-card');
-  let event='all',style=0;
   function refresh(){
-    const hits=cards.filter(c=>(event==='all'||c.dataset.occ===event)&&(!style||styles[c.dataset.slug]===style));
+    const style=$('[data-style][aria-pressed="true"]')?.dataset.style;
+    const hits=cards.filter(c=>!style||c.dataset.styleName===style);
     cards.forEach(c=>c.hidden=!hits.includes(c));
     $('.results').textContent=hits.length+(hits.length===1?' design':' designs')+' to make your own';
   }
-  function setEvent(value){
-    event=value;
-    choose('[data-f]',all('[data-f]').find(b=>b.dataset.f===event));
-    
-    refresh();
-  }
-  all('[data-event]').forEach(a=>a.onclick=()=>{
-    mode('invitations');style=0;choose('[data-style]',$('[data-style="0"]'));setEvent(a.dataset.event);
+  all('[data-reset-style]').forEach(a=>a.onclick=()=>{
+    mode('invitations');choose('[data-style]',$('[data-style=""]'));refresh();
   });
-  all('[data-f]').forEach(b=>b.onclick=()=>setEvent(b.dataset.f));
   all('[data-style]').forEach(b=>b.onclick=()=>{
-    style=Number(b.dataset.style);choose('[data-style]',b);refresh();
+    choose('[data-style]',b);refresh();
   });
   mode(new URLSearchParams(location.search).get('design'));
   all('a[href$="#catalog"]').forEach(a=>a.addEventListener('click',()=>{
     mode(new URL(a.href).searchParams.get('design'));
   }));
-  matchMedia('(min-width:740px)').addEventListener('change',refresh);
   refresh();
 })();

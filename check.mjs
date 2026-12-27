@@ -5,7 +5,6 @@ import { execFileSync } from 'node:child_process';
 import { join } from 'node:path';
 import ejs from 'ejs';
 import { designs } from './src/designs.js';
-import redirects from './src/example-redirects.json' with {type: 'json'};
 
 const site = 'https://papertheater.studio';
 const live = designs.filter(d => d.example);
@@ -34,11 +33,26 @@ function asset(url) {
 for (const d of live) {
   for (const url of [d.media.cover, d.example.url, d.example.preview, d.example.opening, d.example.webm].filter(Boolean)) asset(url);
 }
-for (const [from,to] of Object.entries(redirects)) {
-  assert(!Object.hasOwn(redirects,to),'Chained redirect from '+from);
-  asset('/examples/'+to);
+// Check direct references so stale paths cannot be masked by redirects.
+let references = 0;
+for (const ext of ['.css', '.html']) inspect('public/examples', ext, file => {
+  const source = readFileSync(file, 'utf8');
+  const url = site + '/' + file.replaceAll('\\','/').slice('public/'.length);
+  for (const match of source.matchAll(/(?:\b(?:src|poster|href|data-src)=["']|url\(\s*['"]?)([^'"()\s<>?#]+)/gi)) {
+    if (!/\.(?:avif|webp|svg|gif|ico|png|jpe?g|css|js|woff2?|ttf|mp4|webm|mp3|m4a|ogg|wav|ics)$/i.test(match[1])) continue;
+    const target = new URL(match[1], url);
+    if (target.origin === site && target.pathname.startsWith('/examples/')) {
+      asset(target.href);
+      references++;
+    }
+  }
+});
+console.log('Checked', references, 'direct sample references.');
+assert.equal(live.length, designs.length);
+for (const d of live) {
+  for (const ext of ['mp4','webm']) asset('/examples/' + d.slug + '/preview.' + ext);
 }
-console.log('Syntax and templates OK. Checked',live.length,'invitations and',Object.keys(redirects).length,'redirect targets.');
+console.log('Syntax, templates, previews and catalogue assets OK for',live.length,'invitations.');
 if(process.argv.includes('--live')) {
   async function page(path) {
     const response = await fetch(site+path,{signal:AbortSignal.timeout(20000),redirect:'error'});
@@ -48,6 +62,8 @@ if(process.argv.includes('--live')) {
   assert.equal(JSON.parse(await page('/health')).db,true);
   const home = await page('/en/');
   const sitemap = await page('/sitemap.xml');
+  assert.equal((home.match(/class="mag-card"/g)||[]).length,live.length);
+  assert(!sitemap.includes('/collections/birthday/') && !home.includes('data-f='));
   for (const d of live) {
     assert(home.includes('data-slug="'+d.slug+'"'),d.slug);
     assert(sitemap.includes(site+'/en/designs/'+d.slug+'/'),d.slug);

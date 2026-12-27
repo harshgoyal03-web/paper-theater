@@ -32,7 +32,7 @@ registerHooks({
       }
       export async function all(sql) {
         if (sql.includes('SELECT o.*')) return [o];
-        if (sql.includes('FROM design_state')) return [{slug: o.design, status:'live'}];
+        if (sql.includes('FROM design_state')) return ['ananya-kabir','vivienne-julian','aarav-meera','temple-of-light','pearl-letter'].map(slug => ({slug, status:'live'}));
         if (sql.includes('FROM rsvps WHERE')) return [{guest_name:'A & B <Guest>', attending:'yes'}];
         return [];
       }
@@ -88,7 +88,12 @@ async function page(path, cookie) {
 }
 
 try {
-  await page('/en/');
+  const storefront = await page('/en/');
+  assert.equal((storefront.match(/class="mag-card"/g) || []).length, 5);
+  assert(!/data-f=|data-style="Contemporary"|collections\/birthday/.test(storefront));
+  await request('/en/collections/birthday/', 404);
+  await request('/en/designs/ivory-plume/', 404);
+  await request('/examples/ananya-kabir/opening.mp4', 404);
   const home = await request('/en/', 200, {headers:{'accept-encoding':'gzip'}});
   assert.equal(home.headers.get('content-encoding'),'gzip');
   await home.arrayBuffer();
@@ -114,9 +119,8 @@ try {
   const read = '/replies/TEST/', manage = '/en/manage/TEST/';
   await request(read, 404);
   await page(read + 'access/');
-  const old = await request(read + '?k=' + order.manage_key, 303);
-  assert.equal(old.headers.get('location'), read);
-  await page(read, cookieOf(old));
+  await request(read + '?k=' + order.manage_key, 410);
+  await request(read + 'access/', 404, {data:{k:order.manage_key}});
   const viewer = cookieOf(await request(read + 'access/', 204, {data:{k:repliesKey(order)}}));
   const replies = await page(read, viewer);
   assert(replies.includes('&lt;Guest&gt;'));

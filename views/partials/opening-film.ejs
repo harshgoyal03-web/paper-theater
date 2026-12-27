@@ -1,4 +1,4 @@
-<video muted playsinline loop poster="<%= d.media.cover %>"
+<video controlslist="nodownload" muted playsinline loop poster="<%= d.media.cover %>"
   <% if (hero) { %>id="hero-film" preload="auto"<% } else { %>controls preload="none"<% } %>>
   <% if (d.example) { %>
     <source src="<%= d.example.opening %>" type="video/mp4">

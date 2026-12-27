@@ -11,7 +11,6 @@
       <div>
         <a href="<%= u('/#catalog') %>"><%= t('nav.collections') %></a>
         <a href="<%= u('/collections/wedding/') %>"><%= t('common.wedding') %></a>
-        <a href="<%= u('/collections/birthday/') %>"><%= t('common.birthday') %></a>
         <a href="<%= u('/#formats') %>"><%= t('nav.packages') %></a>
       </div>
       <div>
@@ -37,7 +36,7 @@
 </footer>
 
 <% if(page==='home'){ %><a class="concierge" href="#request" aria-label="Message the studio"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M12 3C6 3 2 6.8 2 11.3c0 2.7 1.6 5.1 4 6.6L5 22l5-2.6 2 .1c6 0 10-3.6 10-8.2S18 3 12 3Z"/></svg><span>Message the studio</span></a><% } %>
-<script nonce="<%= nonce %>" defer src="/js/peacock.js?v=21"></script>
+<script nonce="<%= nonce %>" defer src="/js/peacock.js?v=22"></script>
 <script nonce="<%= nonce %>">window.SEALED = { lang: '<%= lang %>' };</script>
 <script nonce="<%= nonce %>" src="/js/site.js?v=18" defer></script>
 <% if (typeof extraJs !== 'undefined') { for (const s of [].concat(extraJs)) { %><script nonce="<%= nonce %>" src="<%= s %>?v=5" defer></script>

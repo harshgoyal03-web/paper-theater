@@ -37,8 +37,7 @@ export const editKey = o => sign('manage:' + o.code + ':' + o.manage_key);
 export const repliesKey = o => createHmac('sha256', o.manage_key).update('replies:' + o.code).digest('hex');
 export function validLink(o, key, scope) {
   if (!o?.manage_key || !key || typeof key !== 'string') return false;
-  // Original reply links used the raw key. Accept those only for reading.
-  if (scope === 'replies') return safeEq(repliesKey(o), key) || safeEq(o.manage_key, key);
+  if (scope === 'replies') return safeEq(repliesKey(o), key);
   return scope === 'manage' && safeEq(editKey(o), key);
 }
 
@@ -98,15 +97,10 @@ export function adminCsrf(req, res, next) {
   next();
 }
 
-// The key in a new link stays in its fragment until exchanged over a same-origin POST.
-// Old query links still work, but redirect to a clean address before rendering the page.
+// Private links exchange the fragment over a same-origin POST.
 export function privatePage(scope, load) {
   return async (req, res, next) => {
     const o = await load(req.params.code);
-    if (validLink(o, req.query.k, scope)) {
-      grant(req, res, o, scope);
-      return res.redirect(303, req.originalUrl.split('?')[0]);
-    }
     if (!hasGrant(req, o, scope)) return res.status(404).send('Please open your private link again.');
     req.order = o;
     next();

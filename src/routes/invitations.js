@@ -42,9 +42,6 @@ export function mountInvitations(app) {
     }
     const o = await getOrder(req.params.code);
     if (!o) return next();
-    if (req.query.k !== undefined) {
-      return res.redirect(303, rawPath);
-    }
     const preview = !o.published && canPreview(req, o);
     if (o.published) res.locals.publicInvite = true;
     if (!o.published && !preview) {
@@ -65,7 +62,7 @@ export function mountInvitations(app) {
         if (!index) return next();
         let html = index.body.toString('utf8');
         if (o.rsvp && !/pt-rsvp\.js/i.test(html)) {
-          const tag = `<script src="/js/pt-rsvp.js" data-order="${o.code}" defer></script>`;
+          const tag = `<script src="/js/pt-rsvp.js?v=2" data-order="${o.code}" defer></script>`;
           html = /<\/body>/i.test(html) ? html.replace(/<\/body>/i, `${tag}</body>`) : html + tag;
         }
         return res.type('html').send(html);

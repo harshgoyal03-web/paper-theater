@@ -18,6 +18,8 @@
     btn: opt('button', '#8e1b32'), btnInk: opt('button-ink', '#fff6e8'), label: opt('label', 'RSVP'),
   };
   const api = origin + '/api/rsvp/' + encodeURIComponent(code);
+  // Sandboxed uploads have no localStorage. Retain edits while this page is open.
+  let replyToken = '';
   const tokKey = 'pt_rsvp_' + code;
 
   const el = (tag, props, ...kids) => {
@@ -106,14 +108,15 @@ textarea.ptr-in{min-height:84px;resize:vertical}
           meal: fd.get('meal') || '', drink: fd.get('drink') || '', moments: fd.getAll('moments'), travel: fd.get('travel') || '',
           accommodation: fd.get('accommodation') || '', contact: fd.get('contact') || '', note: fd.get('note') || '',
         };
-        let tok = ''; try { tok = localStorage.getItem(tokKey) || ''; } catch (_) {}
+        let tok = replyToken; try { tok = localStorage.getItem(tokKey) || replyToken; } catch (_) {}
         if (tok) payload.token = tok;
         go.disabled = true; go.textContent = 'Sending…';
         try {
           const r = await fetch(api, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
           const j = await r.json().catch(() => ({}));
           if (!r.ok) throw new Error('bad');
-          try { localStorage.setItem(tokKey, j.token || ''); } catch (_) {}
+          replyToken = j.token || '';
+          try { localStorage.setItem(tokKey, replyToken); } catch (_) {}
           showThanks(nm, payload.attending);
         } catch (_) {
           err.textContent = 'We could not send your reply. Please check your connection and try again.';

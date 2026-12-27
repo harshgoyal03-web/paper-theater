@@ -3,7 +3,7 @@
 
 export default {
   meta: {
-    title: 'Digital Invitations for Weddings & Birthdays | {brand}',
+    title: '3D Wedding Invitations & Digital Wedding Websites | {brand}',
     description: 'Create a Paper Theater invitation with a 3D opening and a live event website. Approve your design before you pay.',
   },
   boot: { side: 'Paper Theater', count: 'Loading' },

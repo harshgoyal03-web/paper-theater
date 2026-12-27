@@ -4,7 +4,7 @@ import path from 'node:path';
 import { config } from '../config.js';
 import { isLang } from '../i18n/index.js';
 import { catalogue, findDesign, getOrder } from '../db.js';
-import { baseUrl, locals, orderMessage, sampleInvitation } from '../helpers.js';
+import { baseUrl, locals, orderMessage } from '../helpers.js';
 
 const page = (view, data = {}) => async (req, res) => res.render(view, { title: null, ...data });
 
@@ -33,8 +33,7 @@ export function mountStorefront(app) {
     const items = await catalogue();
     const urls = [
       ...config.languages.map((l) => `/${l}/`),
-      '/en/collections/wedding/',
-      '/en/collections/birthday/',
+      ...new Set(items.map(d => '/en/collections/' + d.occ + '/')),
       '/en/how-it-works/',
       '/en/faq/',
       '/en/contact/',
@@ -69,13 +68,14 @@ export function mountStorefront(app) {
 
   site.get('/collections/:occ/', async (req, res, next) => {
     const occ = req.params.occ;
-    if (!['wedding', 'birthday'].includes(occ)) return next();
-    res.render('collection', { occ, designs: (await catalogue()).filter((d) => d.occ === occ), page: 'collection' });
+    const designs = (await catalogue()).filter(d => d.occ === occ);
+    if (!designs.length) return next();
+    res.render('collection', { occ, designs, page: 'collection' });
   });
 
   site.get('/designs/:slug/', async (req, res, next) => {
     const d = await findDesign(req.params.slug);
-    if (!d || d.status === 'hidden') return next();
+    if (!d || d.status !== 'live') return next();
     const related = (await catalogue()).filter((x) => x.slug !== d.slug && x.occ === d.occ).slice(0, 4);
     res.render('design', { d, related, page: 'design' });
   });
@@ -91,7 +91,7 @@ export function mountStorefront(app) {
     const slug = req.params.slug;
     if (slug === 'custom') return res.redirect(res.locals.u('/?package=custom#catalog'));
     const d = await findDesign(slug);
-    if (!d || d.status === 'hidden') return next();
+    if (!d || d.status !== 'live') return next();
     res.render('order', { d, page: 'order' });
   });
 
@@ -102,13 +102,6 @@ export function mountStorefront(app) {
     site.get(`/${doc}/`, page('legal', { doc, page: doc }));
   }
   site.get('/brand/', page('brand', { page: 'brand' }));
-
-  site.get('/demo/:slug/', async (req, res, next) => {
-    const d = await findDesign(req.params.slug);
-    if (!d) return next();
-    if (d.example) return res.redirect(302, d.example.preview);
-    res.render('invite', { d, inv: sampleInvitation(res.locals.t, d), demo: true, code: null, page: 'invite' });
-  });
 
   mountAccess(site, '/manage/:code/access/', 'manage', getOrder);
   site.get('/manage/:code/', privatePage('manage', getOrder), async (req, res) => {

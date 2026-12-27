@@ -9,18 +9,16 @@
   <% } %>
   <div id="invitations">
     <% if(page==='home'){ %>
-      <div class="refine" id="filters">
-        <div role="group" aria-label="Event type"><small>Event type</small>
-          <% ['all','wedding','birthday'].forEach((key,i)=>{ %>
-          <button data-f="<%= key %>" aria-pressed="<%= !i %>"><%= i?t('common.'+key):'All invitations' %></button>
-          <% }) %>
+      <% const styles = [...new Set(designs.map(d => d.style).filter(Boolean))].sort(); if (styles.length > 1) { %>
+        <div class="refine" id="filters">
+          <div role="group" aria-label="Design style"><small>Design style</small>
+            <button data-style="" aria-pressed="true">All styles</button>
+            <% for (const style of styles) { %>
+              <button data-style="<%= style %>" aria-pressed="false"><%= style %></button>
+            <% } %>
+          </div>
         </div>
-        <div role="group" aria-label="Design style"><small>Design style</small>
-          <% ['All styles','Classic','Romantic','Contemporary','Glamorous'].forEach((key,i)=>{ %>
-            <button data-style="<%= i %>" aria-pressed="<%= !i %>"><%= key %></button>
-          <% }) %>
-        </div>
-      </div>
+      <% } %>
     <% } %>
     <p class="results" role="status"></p>
     <div class="mag" id="mag">

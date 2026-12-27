@@ -145,7 +145,7 @@
         const dashUrl = `${base}/${o.lang || 'en'}/manage/${o.code}/access/#k=${editKey(o)}`;
         const guestUrl = `${base}/i/${pubSlug}/`;
         const repliesUrl = `${base}/replies/${pubSlug}/access/#k=${repliesKey(o)}`;
-        const rsvpSnippet = `<script src="${base}/js/pt-rsvp.js" data-order="${o.code}" defer></script>`;
+        const rsvpSnippet = `<script src="${base}/js/pt-rsvp.js?v=2" data-order="${o.code}" defer></script>`;
         const custDigits = String(o.whatsapp || '').replace(/\D/g, '');
         const sendLinksMsg = o.rsvp
           ? `Hello ${o.name_a}! Your ${config.brand.name} invitation (${o.code}) is ready.\n\n1. Invitation link (share with guests):\n${guestUrl}\n\n2. Private Guest Replies link (keep private — view all RSVPs anytime):\n${repliesUrl}\n\nYou can also paste either link into "My invitation" on our website anytime.`
@@ -274,7 +274,7 @@
     <div class="adm-sec-head">
       <div>
         <h2>Catalogue Manager</h2>
-        <p style="font-size:.86rem;color:var(--aash)">All designs start as <b>Coming soon</b>. Switch individual designs or the entire catalogue to <b>Live</b> whenever your assets are ready in <code>/public/media/designs/</code>.</p>
+        <p style="font-size:.86rem;color:var(--aash)">Only <b>Live</b> designs appear in the shop. Coming soon and hidden designs stay off the public catalogue.</p>
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap">
         <form method="post" action="/admin/designs-bulk"><input type="hidden" name="csrf" value="<%= csrfToken %>"><input type="hidden" name="status" value="soon"><button type="submit" class="adm-btn">Set All Coming Soon</button></form>
@@ -302,7 +302,7 @@
               <td style="font-family:var(--mono)"><%= d.num %></td>
               <td>
                 <strong><%= d.name %></strong>
-                <div style="font-family:var(--mono);font-size:.72rem;color:var(--aash)"><%= d.slug %> · <a href="/en/designs/<%= d.slug %>/" target="_blank" rel="noopener" style="text-decoration:underline">Page ↗</a> · <a href="/en/demo/<%= d.slug %>/" target="_blank" rel="noopener" style="text-decoration:underline">Demo ↗</a></div>
+                <div style="font-family:var(--mono);font-size:.72rem;color:var(--aash)"><%= d.slug %> · <a href="/en/designs/<%= d.slug %>/" target="_blank" rel="noopener" style="text-decoration:underline">Page ↗</a> · <a href="<%= d.example.url %>" target="_blank" rel="noopener" style="text-decoration:underline">Demo ↗</a></div>
               </td>
               <td><%= d.occ %></td>
               <td style="font-family:var(--mono);font-size:.72rem;color:var(--aash)"><%= d.media.cover || d.media.video ? '✓ Media linked' : 'Empty placeholder' %></td>

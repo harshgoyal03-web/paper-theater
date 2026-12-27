@@ -4,7 +4,6 @@ import { mountPreview } from './src/preview.js';
 import express from 'express';
 import { basePolicy, pagePolicy, protectMedia } from './src/security.js';
 import compression from 'compression';
-import exampleRedirects from './src/example-redirects.json' with { type: 'json' };
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { config } from './src/config.js';
@@ -45,13 +44,11 @@ app.use((req,res,next)=>{
 });
 if (staging) mountPreview(app);
 
-// Preserve shared invitations, QR codes and query strings on the old address.
-// Only enable this on the production domain, leaving local previews independent.
-const aliases = new Set(['papertheater.up.railway.app', 'www.papertheater.studio']);
+// Keep the canonical www redirect for the current domain.
 if (config.publicUrl === 'https://papertheater.studio') {
   app.use((req, res, next) => {
     if ((req.method === 'GET' || req.method === 'HEAD') &&
-        aliases.has(req.hostname?.toLowerCase()) && req.originalUrl.startsWith('/') &&
+        req.hostname?.toLowerCase() === 'www.papertheater.studio' && req.originalUrl.startsWith('/') &&
         req.path !== '/health' && !req.path.startsWith('/api/') &&
         !req.path.startsWith('/.well-known/')) {
       return res.redirect(308, config.publicUrl + req.originalUrl);
@@ -69,12 +66,6 @@ app.use(express.urlencoded({ extended: false, limit: '200kb', inflate: false }))
 // Static assets with tuned cache lifetimes
 const publicDir = path.join(__dirname, 'public');
 app.use('/fonts', express.static(path.join(publicDir, 'fonts'), { maxAge: '365d', immutable: true }));
-// Old catalogue pages may still request assets by their former URLs.
-app.use('/examples', (req, res, next) => {
-  const key = req.path.slice(1);
-  if (!['GET', 'HEAD'].includes(req.method) || !Object.hasOwn(exampleRedirects, key)) return next();
-  res.redirect(308, '/examples/' + exampleRedirects[key] + req.url.slice(req.path.length));
-});
 app.use('/examples', express.static(path.join(publicDir, 'examples'), {
   maxAge: '7d',
   setHeaders(res, file) {
@@ -83,7 +74,6 @@ app.use('/examples', express.static(path.join(publicDir, 'examples'), {
     }
   }
 }));
-app.use('/media', express.static(path.join(publicDir, 'media'), { maxAge: '7d' }));
 app.use('/img', express.static(path.join(publicDir, 'img'), { maxAge: '7d' }));
 app.use(express.static(publicDir, { maxAge: '1d' }));
 

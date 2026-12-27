@@ -5,7 +5,7 @@ export const basePolicy = "object-src 'none'; base-uri 'self'; frame-ancestors '
 export function protectMedia(req, res, next) {
   let path;
   try { path = decodeURIComponent(req.path); } catch { return res.sendStatus(400); }
-  if (!/^\/(examples|media)\//i.test(path) || !/\.(mp4|mov|webm|m4a|mp3|ogg|wav|avif|gif|webp|png|jpe?g|svg|woff2?|ttf|otf|js|css)$/i.test(path)) return next();
+  if (!/^\/examples\//i.test(path) || !/\.(mp4|mov|webm|m4a|mp3|ogg|wav|avif|gif|webp|png|jpe?g|svg|woff2?|ttf|otf|js|css)$/i.test(path)) return next();
   res.set('Cross-Origin-Resource-Policy', 'same-origin');
   res.vary('Sec-Fetch-Site');
   if (['cross-site','same-site'].includes(req.get('Sec-Fetch-Site'))) {
@@ -16,7 +16,8 @@ export function protectMedia(req, res, next) {
 
 // Run after static files. A fresh script nonce is only needed on rendered pages.
 export function pagePolicy(req, res, next) {
-  const privatePage = /^\/(?:admin|api|i|replies|[a-z]{2}\/(?:manage|order\/done))(?:\/|$)/i.test(req.path) || req.query.k !== undefined;
+  if (req.query.k !== undefined) return res.set('Cache-Control', 'no-store').sendStatus(410);
+  const privatePage = /^\/(?:admin|api|i|replies|[a-z]{2}\/(?:manage|order\/done))(?:\/|$)/i.test(req.path);
   res.locals.privatePage = privatePage;
   if (privatePage) {
     if (!/^\/i\//i.test(req.path)) res.set('X-Frame-Options', 'DENY');
