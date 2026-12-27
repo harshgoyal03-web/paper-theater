@@ -114,6 +114,7 @@ export function orderInvitation(t, o, d) {
     rsvp: !!o.rsvp, questionnaire: det.questionnaire || {},
     music: det.music || 'template', musicUrl: det.musicUrl || '',
     calendarUrl: o.event_date ? `/i/${o.code}/calendar.ics` : '',
+    googleCalendarUrl: /^\d{4}-\d{2}-\d{2}$/.test(o.event_date || '') ? buildGoogleCalendarUrl(o) : '',
   };
 }
 
@@ -123,6 +124,25 @@ const addHours = (time, h) => {
   return `${String(Math.min(23, hh + h)).padStart(2, '0')}:${String(mm || 0).padStart(2, '0')}`;
 };
 const icsEsc = (s) => String(s || '').replace(/[\\;,]/g, (m) => '\\' + m).replace(/\r\n?|\n/g, '\\n');
+
+export function buildGoogleCalendarUrl(o) {
+  const det = o.details || {};
+  const timeOk = /^\d{2}:\d{2}$/.test(det.time || '') ? det.time : '12:00';
+  const endDateOk = /^\d{4}-\d{2}-\d{2}$/.test(det.endDate || '') ? det.endDate : o.event_date;
+  const endTimeOk = /^\d{2}:\d{2}$/.test(det.endTime || '') ? det.endTime : addHours(timeOk, 4);
+  const start = icsDate(o.event_date, timeOk);
+  const end = icsDate(endDateOk, endTimeOk);
+  const title = o.name_b ? `${o.name_a} & ${o.name_b}` : `${o.name_a}`;
+  const loc = [det.venueName, det.venueAddress].filter(Boolean).join(', ');
+  const params = new URLSearchParams({
+    action: 'TEMPLATE',
+    text: title,
+    dates: `${start}/${end}`,
+    ctz: config.timezone || 'Asia/Kolkata',
+    location: loc,
+  });
+  return `https://calendar.google.com/calendar/render?${params.toString()}`;
+}
 
 export function buildIcs(o) {
   const t = translator(o.lang || 'en');

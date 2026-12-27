@@ -42,11 +42,15 @@ export function mountAdmin(app) {
     const orders = await all(`SELECT o.*, (SELECT COUNT(*) FROM rsvps r WHERE r.order_code=o.code) AS replies FROM orders o ${status ? 'WHERE status=$1' : ''} ORDER BY id DESC LIMIT 300`, ...(status ? [status] : []));
     const counts = Object.fromEntries((await all(`SELECT status, COUNT(*) n FROM orders GROUP BY status`)).map((r) => [r.status, r.n]));
     const leads = await all(`SELECT kind, design, COUNT(*) n, MAX(created_at) last FROM leads GROUP BY kind, design ORDER BY last DESC LIMIT 50`);
+    let dbBytes = 0;
+    try { dbBytes = Number((await one(`SELECT pg_database_size(current_database()) AS bytes`))?.bytes || 0); } catch {}
     const stats = {
       totalOrders: (await one(`SELECT COUNT(*) n FROM orders`)).n,
       paidRevenue: (await one(`SELECT COALESCE(SUM(total), 0) s FROM orders WHERE status IN ('paid','in_progress','delivered')`)).s,
       totalRsvps: (await one(`SELECT COUNT(*) n FROM rsvps`)).n,
       totalLeads: (await one(`SELECT COUNT(*) n FROM leads`)).n,
+      dbMb: (dbBytes / (1024 * 1024)).toFixed(1),
+      dbPct: Math.min(100, Math.round((dbBytes / 850000000) * 100)),
     };
     const designs = await catalogue({ includeHidden: true });
     res.render('admin/index', {

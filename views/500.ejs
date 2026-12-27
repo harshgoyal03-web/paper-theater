@@ -1,0 +1,13 @@
+<%- include('partials/top', { title: 'Something went wrong' }) %>
+<section class="nf">
+  <div>
+    <div class="code">500</div>
+    <h1 class="split" data-split>Something paused backstage</h1>
+    <p>Please refresh in a moment. If this keeps happening, message us on WhatsApp and we’ll help right away.</p>
+    <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
+      <a class="btn btn-red" href="<%= u('/') %>"><%= t('notFound.home') %></a>
+      <a class="btn btn-ghost" href="<%= wa('general') %>" target="_blank" rel="noopener"><%= t('common.ask') %> ↗</a>
+    </div>
+  </div>
+</section>
+<%- include('partials/bottom') %>

@@ -54,6 +54,7 @@
       <div class="ord-item" style="padding:14px 16px"><small style="color:var(--aash);display:block;font-size:.74rem;text-transform:uppercase;letter-spacing:.12em">Confirmed Revenue</small><strong style="font-size:1.5rem"><%= money(stats.paidRevenue) %></strong></div>
       <div class="ord-item" style="padding:14px 16px"><small style="color:var(--aash);display:block;font-size:.74rem;text-transform:uppercase;letter-spacing:.12em">Guest RSVPs</small><strong style="font-size:1.5rem"><%= stats.totalRsvps %></strong></div>
       <div class="ord-item" style="padding:14px 16px"><small style="color:var(--aash);display:block;font-size:.74rem;text-transform:uppercase;letter-spacing:.12em">WhatsApp Clicks</small><strong style="font-size:1.5rem"><%= stats.totalLeads %></strong></div>
+      <div class="ord-item" style="padding:14px 16px"><small style="color:var(--aash);display:block;font-size:.74rem;text-transform:uppercase;letter-spacing:.12em">DB Storage (<%= stats.dbPct %>%)</small><strong style="font-size:1.5rem;color:<%= stats.dbPct >= 70 ? '#ff9aa8' : 'inherit' %>"><%= stats.dbMb %> MB</strong><small style="color:var(--aash);display:block;font-size:.72rem;margin-top:2px">of 850 MB upload cap</small></div>
     </div>
     <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px">
       <a class="adm-btn" href="/admin/export/orders.csv">Download Orders (CSV) ↓</a>

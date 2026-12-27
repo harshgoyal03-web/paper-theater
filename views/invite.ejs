@@ -156,7 +156,10 @@
       <div class="cd-cell"><b data-cd="m">00</b><span><%= t('invite.minutes') %></span></div>
       <div class="cd-cell"><b data-cd="s">00</b><span><%= t('invite.seconds') %></span></div>
     </div>
-    <a class="inv-btn" id="calBtn" href="<%= inv.calendarUrl || '#' %>" <% if (inv.calendarUrl) { %>download<% } %>><%= t('invite.calendar') %></a>
+    <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+      <a class="inv-btn" id="calBtn" href="<%= inv.calendarUrl || '#' %>" <% if (inv.calendarUrl) { %>download<% } %>><%= t('invite.calendar') %></a>
+      <% if (inv.googleCalendarUrl) { %><a class="inv-btn" href="<%= inv.googleCalendarUrl %>" target="_blank" rel="noopener">Google Calendar ↗</a><% } %>
+    </div>
   </section>
   <% } %>
 

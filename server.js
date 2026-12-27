@@ -109,7 +109,17 @@ app.use((req, res) => {
 app.use((err, req, res, next) => {
   console.error('Request failed', err.code || err.name);
   if (res.headersSent) return res.destroy();
-  res.status(err.status || 500).send('Request could not be completed.');
+  const status = err.status || 500;
+  if (req.path.startsWith('/api/') || req.accepts('html') !== 'html') {
+    return res.status(status).send('Request could not be completed.');
+  }
+  try {
+    const lang = (req.path.match(/^\/([a-z]{2})\//) || [])[1];
+    locals(req, res, isLang(lang) ? lang : 'en');
+    res.status(status).render('500', { page: '500' });
+  } catch {
+    res.status(status).send('Request could not be completed.');
+  }
 });
 
 export { app };

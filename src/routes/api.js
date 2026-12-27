@@ -9,6 +9,7 @@ import { clip, createRateLimit, csvCell, orderMessage } from '../helpers.js';
 const orderLimit = createRateLimit({ windowMs: 15 * 60 * 1000, max: 20 });
 const leadLimit = createRateLimit({ windowMs: 15 * 60 * 1000, max: 60 });
 const rsvpLimit = createRateLimit({ windowMs: 15 * 60 * 1000, max: 30 });
+const resolveLimit = createRateLimit({ windowMs: 15 * 60 * 1000, max: 30 });
 
 async function manageAuth(req, res, next) {
   const read = req.method === 'GET' || req.method === 'HEAD';
@@ -109,7 +110,7 @@ export function mountApi(app) {
     res.type('text/csv').set('Content-Disposition', `attachment; filename="guest-replies-${req.order.code}.csv"`).send(csv);
   });
 
-  app.get('/api/resolve-link', async (req, res) => {
+  app.get('/api/resolve-link', resolveLimit, async (req, res) => {
     const raw = clip(req.query.q, 120);
     if (!raw) return res.json({ ok: false });
     const o = await getOrder(raw);
