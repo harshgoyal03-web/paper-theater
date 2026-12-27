@@ -1,18 +1,34 @@
-# Paper Theater on Heroku
+# Paper Theater
 
-This folder is the separate Node 24 + PostgreSQL version. Railway still has its own SQLite project. The source archive for the Heroku Build API comes from git archive HEAD. Never add databases, uploads, credentials or migration snapshots to this repository.
+[Live catalogue](https://papertheater.studio/en/#catalog) · [Private source repository](https://github.com/harshgoyal03-web/paper-theater)
 
-## Runtime
+This is the shared Node 24, Express, EJS and PostgreSQL project for the production website. The live app runs on Heroku as `papertheater-studio`. The root domain is `papertheater.studio` and www redirects there.
 
-- Use npm ci and npm start. Set DATABASE_URL and a trusted AWS RDS CA file via PG_CA_FILE for development outside Heroku. The server uses the Heroku stack certificate store by default.
-- Set PT_MODE to staging for authenticated, read-only review with a unique PREVIEW_PASSWORD and a 24-hour signed browser cookie. Set ADMIN_PASSWORD and SESSION_SECRET separately. Only set PT_MODE to production after preparing the final data sync and domain switch.
-- Use a different database for development. Starting the app prepares tables and inserts missing catalogue designs. The five public sample sites remain under public/examples.
-- The app stores orders, design state, RSVPs, leads and uploaded invitation files in Postgres. Uploaded media supports HTTP range requests. Large uploads can approach the database limit. Review usage before adding more client sites and move large files to object storage before exhausting capacity.
-- The admin database download is a SQLite export with the site_files table. It contains private access links. Keep it encrypted and separate from source control. The Railway version does not automatically unpack site_files.
+## Working with both editors
 
-## Before switching traffic
+Open the same folder in Antigravity and Codex. See [AGENTS.md](AGENTS.md) for the Windows paths. Both tools share the working files, Git index and checked-out branch. Save changes before switching editors. Check `git status -sb` and review any pending diff before starting another edit. Avoid concurrent edits to the same file.
 
-Verify the current Railway release and uploaded-file inventory. Test the latest Heroku preview. Back up both databases, pause new writes on the old instance briefly or use a shared write target, and reconcile changes since the initial snapshot. Verify row contents, identity sequence positions, media hashes and admin credentials. Do not run the initial empty-database import against a populated database.
+1. Install dependencies with `npm ci` on a new setup. Use Node 24.
+2. Run `npm test` for offline checks of JavaScript syntax, EJS templates, catalogue assets and redirects. This does not require a database.
+3. For a running local preview, use a separate development PostgreSQL database over TLS. Set the variables in `.env.example` privately, including a trusted CA file in PG_CA_FILE, a local PUBLIC_URL and unique credentials. Start with `node --env-file=.env server.js`. The app creates tables and seeds missing catalogue designs on startup. Never point a development session at production.
+4. Check the edited invitations in a browser, including mobile layout, playback, maps and calendar downloads. Test writes only on a development database.
+5. Review `git diff`, stage only intended files, review `git diff --cached`, commit and push to `origin`. Use `git push origin main` when working on main. The private GitHub repository holds source history. Local saves are shared immediately, while GitHub receives pushed commits.
+6. Publish separately to Heroku only when requested. Check the latest Heroku release and Git history before deploying to avoid replacing another editor's changes. Use the reviewed commit as the build source. Run `npm run check:live` afterward to compare the public catalogue pages with local files and check site health. Differences are expected when local edits have not yet shipped.
 
-Prepare domain verification and HTTPS, set the canonical URL, remove staging access restrictions only at cutover, and check the storefront, customer links and RSVP form. Keep Railway available for rollback. If there are new writes after switching over, reconcile those before routing writes back. Retiring the Railway service would affect previously shared up.railway.app links.
+## Hosting and recovery
 
+Production uses PT_MODE=production. A separate review environment can use PT_MODE=staging with its own database, PREVIEW_PASSWORD, ADMIN_PASSWORD and SESSION_SECRET. Keep credentials in environment variables.
+
+Postgres stores orders, design settings, leads, RSVPs and uploaded client files. GitHub stores the code and sample invitations only. Keep database backups private and separate. The admin database export includes uploaded invitation files and private management links. Monitor database capacity as uploads grow.
+
+## Links for cards and QR codes
+
+Use https://papertheater.studio as the permanent domain. For an old guest link beginning with https://papertheater.up.railway.app replace just the domain, keeping the path, query and fragment. Verify the final guest page before printing a new QR code. Keep client management and reply links private. A printed code pointing directly to the retired Railway hostname cannot be redirected by Heroku.
+
+| Sample | Destination |
+| --- | --- |
+| Crimson Curtain | https://papertheater.studio/examples/ananya-kabir/full/ |
+| Midnight Encore | https://papertheater.studio/examples/vivienne-julian/full/ |
+| Jaipur Courtyard | https://papertheater.studio/examples/aarav-meera/full/ |
+| Temple of Light | https://papertheater.studio/examples/temple-of-light/full/ |
+| Pearl Letter | https://papertheater.studio/examples/pearl-letter/full/ |

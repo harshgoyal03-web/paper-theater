@@ -1,4 +1,4 @@
-﻿# Paper Theater — Shared Workspace Guide (Antigravity & Codex)
+# Paper Theater — Shared Workspace Guide (Antigravity & Codex)
 
 This is the **single canonical repository** for **Paper Theater**.
 
@@ -20,3 +20,10 @@ Any edit made from either Antigravity or Codex immediately updates the same live
 1. Never commit `.env`, database dumps, credentials, or temporary test artifacts to this repository.
 2. Keep `public/examples/` intact — these are the live catalogue demo sites.
 3. Railway is deprecated for this project; all deployments target Heroku (`papertheater-studio`).
+
+## Git and publishing
+
+- Both editors use the same working tree and Git index. Review `git status -sb` before editing. Do not discard or silently include another editor's pending changes.
+- The private GitHub remote is `origin` at https://github.com/harshgoyal03-web/paper-theater. The shared branch is `main`. Run `npm test`, review the staged diff and push reviewed work to GitHub when requested.
+- A GitHub push saves a version. Deploy to Heroku only on an explicit publishing request. Verify the latest release first, then check the deployed site with `npm run check:live` and inspect any changed flows in a browser.
+- Use https://papertheater.studio for new guest links and QR codes. See README.md for the verified sample destinations and recovery guidance.

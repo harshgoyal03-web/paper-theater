@@ -7,7 +7,9 @@
   "main": "server.js",
   "scripts": {
     "start": "node --no-warnings server.js",
-    "dev": "node --no-warnings --watch server.js"
+    "dev": "node --no-warnings --watch server.js",
+    "test": "node check.mjs",
+    "check:live": "node check.mjs --live"
   },
   "engines": {
     "node": "24.x"
