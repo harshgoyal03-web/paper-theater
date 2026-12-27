@@ -46,5 +46,5 @@
   <p class="mood"><%= moodText %></p>
   <div class="sub"><span><%= d.occ==='wedding'?'Wedding invitation':'Birthday invitation' %></span><% if(d.status==='soon'){ %><span><%= t('common.soon') %></span><% } %></div>
   <% if(d.example){ %><a href="<%= d.example.url %>" style="display:inline-block;padding:10px 0;text-decoration:underline;text-underline-offset:4px">Open full invitation →</a><% } %>
-  <a class="order" href="<%= d.status==='live'?order:detail %>">Choose this design <span>↗</span></a>
+  <a class="order<%= d.status==='soon' ? ' order-soon' : '' %>" href="<%= d.status==='live'?order:detail %>"><%= d.status==='live' ? 'Choose this design' : 'Preview & notify me' %> <span>↗</span></a>
 </article>

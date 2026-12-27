@@ -2,6 +2,7 @@ import 'express-async-errors';
 import './src/db.js';
 import { mountPreview } from './src/preview.js';
 import express from 'express';
+import compression from 'compression';
 import exampleRedirects from './src/example-redirects.json' with { type: 'json' };
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -57,6 +58,7 @@ if (config.publicUrl === 'https://papertheater.studio') {
   });
 }
 
+app.use(compression({ threshold: 1024 }));
 app.use(express.json({ limit: '200kb' }));
 app.use(express.urlencoded({ extended: false, limit: '200kb' }));
 

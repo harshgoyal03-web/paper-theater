@@ -11,7 +11,8 @@
   --pad:24px; --col:440px; --lw:clamp(480px,100vw,760px); --gw:clamp(560px,110vw,700px); --ease:cubic-bezier(.2,.7,.2,1);
 }
 *{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%;background:var(--deep)}
+html{-webkit-text-size-adjust:100%;background:var(--deep);scrollbar-width:none}
+html::-webkit-scrollbar,body::-webkit-scrollbar{display:none}
 html.is-intro{overflow:hidden}
 body{margin:0;background:var(--pearl);color:var(--ink);font:300 16px/1.65 var(--sans);overflow-x:hidden}
 main{overflow-x:clip}

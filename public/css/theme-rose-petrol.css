@@ -297,3 +297,38 @@ h1 em, .bespoke em { color: #00565b !important; }
   transform-origin: 0 0 !important;
   border: 0 !important;
 }
+
+/* Polish: distinct Coming Soon CTA, clean title/price alignment, readable thumbnail scrim, smooth hero phone bg */
+.mag-card .order.order-soon {
+  background: transparent !important;
+  color: #00565b !important;
+  border: 1px solid #00565b66 !important;
+}
+.mag-card .order.order-soon:hover {
+  background: #00565b !important;
+  color: #f9dcd6 !important;
+}
+.mag-card .cap {
+  align-items: baseline !important;
+  gap: 8px !important;
+}
+.mag-card .cap .nm {
+  line-height: 1.08 !important;
+}
+.mag-card .cap .pr {
+  white-space: nowrap !important;
+  flex-shrink: 0 !important;
+}
+.signature-names {
+  padding: 6px 8px !important;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, .85) !important;
+  background: linear-gradient(transparent, rgba(16, 4, 10, .72) 40%, rgba(16, 4, 10, .72) 78%, transparent) !important;
+}
+.web-cut {
+  background: #2b0810 !important;
+}
+@media (max-width: 900px) {
+  .personal {
+    display: none !important;
+  }
+}

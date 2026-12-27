@@ -6,6 +6,7 @@
 <title><%= typeof title === 'string' && title ? title + ' — ' + config.brand.name : t('meta.title') %></title>
 <meta name="description" content="<%= typeof description === 'string' && description ? description : t('meta.description') %>">
 <meta name="theme-color" content="#f9dcd6">
+<meta name="google-site-verification" content="2Yunic8MuyknXFM95DlTNE1G5_YL1Tm-UlAz2ZsREqg">
 <link rel="canonical" href="<%= canonicalUrl %>">
 <meta property="og:site_name" content="<%= config.brand.display || config.brand.name %>">
 <meta property="og:title" content="<%= typeof title === 'string' && title ? title : t('meta.title') %>">
@@ -31,7 +32,7 @@
 <% if (typeof extraCss !== 'undefined') { for (const c of [].concat(extraCss)) { %><link rel="stylesheet" href="<%= c %>?v=13">
 <% } } %>
 <link rel="stylesheet" href="/css/studio.css?v=13">
-<link rel="stylesheet" href="/css/peacock.css?v=17">
-<link rel="stylesheet" href="/css/theme-rose-petrol.css?v=7">
+<link rel="stylesheet" href="/css/peacock.css?v=18">
+<link rel="stylesheet" href="/css/theme-rose-petrol.css?v=8">
 <script>document.documentElement.classList.add('js')</script>
 </head>

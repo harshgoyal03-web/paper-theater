@@ -8,6 +8,46 @@ import { baseUrl, locals, orderMessage, safeEq, sampleInvitation } from '../help
 const page = (view, data = {}) => async (req, res) => res.render(view, { title: null, ...data });
 
 export function mountStorefront(app) {
+  app.get('/robots.txt', (req, res) => {
+    const origin = baseUrl(req);
+    res.type('text/plain').send([
+      'User-agent: *',
+      'Allow: /',
+      'Disallow: /admin',
+      'Disallow: /api/',
+      'Disallow: /i/',
+      'Disallow: /replies/',
+      'Disallow: /en/manage/',
+      'Disallow: /es/manage/',
+      'Disallow: /ru/manage/',
+      'Disallow: /ar/manage/',
+      'Disallow: /en/order/done/',
+      `Sitemap: ${origin}/sitemap.xml`,
+      '',
+    ].join('\n'));
+  });
+
+  app.get('/sitemap.xml', async (req, res) => {
+    const origin = baseUrl(req);
+    const items = await catalogue();
+    const urls = [
+      ...config.languages.map((l) => `/${l}/`),
+      '/en/collections/wedding/',
+      '/en/collections/birthday/',
+      '/en/how-it-works/',
+      '/en/faq/',
+      '/en/contact/',
+      ...items.filter((d) => d.status === 'live').map((d) => `/en/designs/${d.slug}/`),
+    ];
+    const xml = [
+      '<?xml version="1.0" encoding="UTF-8"?>',
+      '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+      ...urls.map((p) => `  <url><loc>${origin}${p}</loc></url>`),
+      '</urlset>',
+    ].join('\n');
+    res.type('application/xml').set('Cache-Control', 'public, max-age=3600').send(xml);
+  });
+
   app.get('/', async (req, res) => {
     const pref = (req.get('accept-language') || '').slice(0, 2).toLowerCase();
     res.redirect(302, `/${isLang(pref) ? pref : config.defaultLanguage}/`);
