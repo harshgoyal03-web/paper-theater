@@ -1,5 +1,3 @@
 # Paper Theater in Antigravity
 
-Read [AGENTS.md](AGENTS.md) for the shared editing and publishing instructions. This checkout is also open to Codex. Check pending changes before editing. Save source to the private GitHub origin. Publishing to the production Heroku app is a separate action requested by the owner.
-
-Use `npm test` before committing. Use `npm run check:live` to compare the current public site with the working copy after a release. Never commit secrets, client uploads or database exports.
+Follow [AGENTS.md](AGENTS.md) in this same repository. When starting or resuming work from Codex, run `npm run handoff` here. Use the saved changes and the “Current handoff” in README.md to pick up the task. Update that same section at meaningful checkpoints and before handing work back. Do not create a second log, copy of the site or transcript.

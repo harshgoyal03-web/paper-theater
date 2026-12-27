@@ -1,29 +1,26 @@
-# Paper Theater — Shared Workspace Guide (Antigravity & Codex)
+# Paper Theater shared workspace
 
-This is the **single canonical repository** for **Paper Theater**.
+Codex and Antigravity work in **one checkout**. Use `C:\Users\hg870\Projects\paper-theater` for all commands. Both shortcuts resolve to this directory.
 
-## Shared Workspace Paths (All Point to the Exact Same Files)
-- Canonical folder: `C:\Users\hg870\Projects\paper-theater`
-- Antigravity link: `C:\Users\hg870\.gemini\antigravity\scratch\paper-theater`
-- Codex link: `C:\Users\hg870\Documents\Codex\paper-theater`
+- Antigravity — `C:\Users\hg870\.gemini\antigravity\scratch\paper-theater`
+- Codex — `C:\Users\hg870\Documents\Codex\paper-theater`
 
-Any edit made from either Antigravity or Codex immediately updates the same live files on disk. **Do not create duplicate copies or dated backup clones of this project.**
+## Switching editors
 
-## Production Hosting (Heroku)
-- **Heroku App:** `papertheater-studio`
-- **Heroku URL:** `https://papertheater-studio-a58b8a36f621.herokuapp.com`
-- **Custom Domain:** `https://papertheater.studio` (`www.papertheater.studio`)
-- **Runtime:** Node 24 (`npm start`, `npm run dev`), Express, EJS, PostgreSQL (`pg`)
-- **Database:** Heroku Postgres (`DATABASE_URL`, tables: `design_state`, `orders`, `rsvps`, `leads`, `site_files`)
+1. On a new session, a switch, or a request like “Continue Paper Theater”, run `npm run handoff` in the shared checkout. It reads the current handoff in README.md and shows Git status and recent commits. If unavailable, read that section and run `git status -sb` and `git log -4 --oneline` directly.
+2. Review relevant working and staged diffs, including untracked files. Reconcile the note with actual files, Git and the latest user request. If work stopped abruptly, use these clues to recover. Only ask for missing details that affect the outcome. A handoff is context, never permission to publish, spend, delete or contact anyone.
+3. Continue the unfinished task within the user's instructions. If nothing is pending, give a brief status and wait for the next request. Avoid simultaneous edits or branch switches while another editor is working. Preserve unrelated and in-progress changes.
+4. **Keep one short handoff.** Replace just the “Current handoff” section of README.md in place after meaningful changes or decisions, before pausing or switching, and at safe checkpoints during long tasks. If the user only asks a question or requests read-only work, leave files alone. Re-read the section before writing to avoid overwriting newer work.
+5. Record the date and editor, goal and decisions, changed files or commit, checks and failures, what is live vs local, blockers, and the next concrete step. Keep it under 12 lines. Let Git record older versions. Never include chat transcripts, credentials, private links, guest details or customer data.
 
-## Rules for Both AI Agents
-1. Never commit `.env`, database dumps, credentials, or temporary test artifacts to this repository.
-2. Keep `public/examples/` intact — these are the live catalogue demo sites.
-3. Railway is deprecated for this project; all deployments target Heroku (`papertheater-studio`).
+## Keep the project small
 
-## Git and publishing
+- Work in place. Do not create duplicate projects, dated backup folders, per-editor logs or fresh copies of existing invitations. Use Git for version history. Keep independent database backups private.
+- Keep the live samples in `public/examples/`. Reuse shared assets. Never commit .env files, secrets, uploaded client sites, database exports or throwaway test artifacts.
 
-- Both editors use the same working tree and Git index. Review `git status -sb` before editing. Do not discard or silently include another editor's pending changes.
-- The private GitHub remote is `origin` at https://github.com/harshgoyal03-web/paper-theater. The shared branch is `main`. Run `npm test`, review the staged diff and push reviewed work to GitHub when requested.
-- A GitHub push saves a version. Deploy to Heroku only on an explicit publishing request. Verify the latest release first, then check the deployed site with `npm run check:live` and inspect any changed flows in a browser.
-- Use https://papertheater.studio for new guest links and QR codes. See README.md for the verified sample destinations and recovery guidance.
+## Saving and releasing
+
+- Private GitHub `origin` is https://github.com/harshgoyal03-web/paper-theater on `main`. Review the staged diff and run `npm test` before committing. Push reviewed changes when requested. Do not silently include another editor's work.
+- Only publish when explicitly requested. Check the current Heroku release first. A GitHub push is separate from deployment. Run `npm run check:live` after a release and inspect changed flows in a browser.
+- Heroku app `papertheater-studio` uses Node 24, Express, EJS and PostgreSQL. Use https://papertheater.studio for links and QR codes. Railway is retired. See README.md for operations and the current handoff.
+- Heroku host https://papertheater-studio-a58b8a36f621.herokuapp.com serves the published app. The production database uses DATABASE_URL for design_state, orders, rsvps, leads and site_files. Use a separate development database when testing writes.

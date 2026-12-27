@@ -4,6 +4,15 @@
 
 This is the shared Node 24, Express, EJS and PostgreSQL project for the production website. The live app runs on Heroku as `papertheater-studio`. The root domain is `papertheater.studio` and www redirects there.
 
+## Current handoff
+
+- **27 Dec 2026 · Codex · Ready for the next request.** The owner wants one working folder, minimal clutter and easy switches between Antigravity and Codex. Say “Continue Paper Theater” in either editor.
+- **Shared project.** Both editor paths use the same checkout and index. GitHub is private. Commit `aa1c97a` saved the compressed media, catalogue, SEO and styling changes. Commit `7c82a90` added checks and shared setup guidance.
+- **Live.** Heroku v10 is public at https://papertheater.studio with Postgres for orders, RSVPs, leads, settings and client files. The former preview password was removed. Use the main domain. Old Railway links tested returned 404.
+- **Verified.** All five invitation pages matched local HTML. Offline checks covered templates, assets and 82 redirect targets. No printed QR codes were available to inspect.
+- **Latest work.** Updated AGENTS.md, GEMINI.md, README.md and package.json to share this note and show Git changes on demand. No website deployment was requested or made.
+- **Next.** No pending site edit. Start with the owner's next request. Keep GitHub saves and Heroku releases separate.
+
 ## Working with both editors
 
 Open the same folder in Antigravity and Codex. See [AGENTS.md](AGENTS.md) for the Windows paths. Both tools share the working files, Git index and checked-out branch. Save changes before switching editors. Check `git status -sb` and review any pending diff before starting another edit. Avoid concurrent edits to the same file.
