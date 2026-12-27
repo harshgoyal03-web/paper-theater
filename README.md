@@ -6,12 +6,11 @@ This is the shared Node 24, Express, EJS and PostgreSQL project for the producti
 
 ## Current handoff
 
-- **27 Dec 2026 · Codex · Ready for the next request.** The owner wants one working folder, minimal clutter and easy switches between Antigravity and Codex. Say “Continue Paper Theater” in either editor.
-- **Shared project.** Both editor paths use the same checkout and index. GitHub is private. Commit `aa1c97a` saved the compressed media, catalogue, SEO and styling changes. Commit `7c82a90` added checks and shared setup guidance.
-- **Live.** Heroku v10 is public at https://papertheater.studio with Postgres for orders, RSVPs, leads, settings and client files. The former preview password was removed. Use the main domain. Old Railway links tested returned 404.
-- **Verified.** All five invitation pages matched local HTML. Offline checks covered templates, assets and 82 redirect targets. No printed QR codes were available to inspect.
-- **Latest work.** Updated AGENTS.md, GEMINI.md, README.md and package.json to share this note and show Git changes on demand. No website deployment was requested or made.
-- **Next.** No pending site edit. Start with the owner's next request. Keep GitHub saves and Heroku releases separate.
+- **27 Dec 2026 · Codex.** Harden Paper Theater and deter copying while preserving playback speed. Changes are local in the shared checkout only. No deployment or push requested.
+- **Live.** Last recorded Heroku release v10 serves papertheater.studio. No live data or accounts touched.
+- **Changes.** server.js, src/security.js, auth, helpers, db, routes, ZIP handling, views and public JS now protect admin, receipts, replies and uploads. The shared credit appears on five demos only.
+- **Verified.** npm test passed 57 loopback checks with mocked Postgres, five demos and 82 redirects. Tested synthetic ZIP and HTML extraction. Browser verified clean editor and replies URLs, sandboxed RSVP form and Pearl Letter playback and catalogue embed.
+- **Next.** Before an authorized release, check a representative uploaded site on a separate test database, including media and RSVP updates. Reissue old editor links on release. Public guest URLs and legacy read-only replies still work.
 
 ## Working with both editors
 
@@ -29,6 +28,14 @@ Open the same folder in Antigravity and Codex. See [AGENTS.md](AGENTS.md) for th
 Production uses PT_MODE=production. A separate review environment can use PT_MODE=staging with its own database, PREVIEW_PASSWORD, ADMIN_PASSWORD and SESSION_SECRET. Keep credentials in environment variables.
 
 Postgres stores orders, design settings, leads, RSVPs and uploaded client files. GitHub stores the code and sample invitations only. Keep database backups private and separate. The admin database export includes uploaded invitation files and private management links. Monitor database capacity as uploads grow.
+
+## Private access and invitation media
+
+Use **Copy Private Edit Link** only for trusted editors. Use **Copy Replies Link** for read-only access, including CSV. New links open an eight-hour browser session. Keep the original link to reopen it. Previous editor links need replacing after the security update because the original keys were also used in replies links. An order confirmation stays available for 30 minutes in the ordering browser.
+
+If a private link leaks, choose **Replace Private Links** under **Website, private links & RSVP script**. This invalidates that order’s private sessions and both link types. Share the replacements privately. The public invitation and QR code stay unchanged. Changing SESSION_SECRET invalidates editor links across all orders.
+
+Admin sessions expire after eight hours or a web process restart. Move admin sessions and rate limits to shared storage before adding web processes. Uploads accept HTML documents up to 5 MiB each, within the 50 MiB request and 200 MiB expanded ZIP limits. Uploaded pages run in a sandbox. Test designs that rely on browser storage, module scripts, fonts, or repeat RSVP edits before release. Public demo credits and cross-site media restrictions deter casual copying. Guests can still capture visible content.
 
 ## Links for cards and QR codes
 

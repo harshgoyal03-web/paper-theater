@@ -142,9 +142,9 @@
       <% for (const o of orders) {
         const dObj = findDesign(o.design);
         const pubSlug = o.custom_slug || o.code;
-        const dashUrl = `${base}/${o.lang || 'en'}/manage/${o.code}/?k=${o.manage_key}`;
+        const dashUrl = `${base}/${o.lang || 'en'}/manage/${o.code}/access/#k=${editKey(o)}`;
         const guestUrl = `${base}/i/${pubSlug}/`;
-        const repliesUrl = `${base}/replies/${pubSlug}/?k=${o.manage_key}`;
+        const repliesUrl = `${base}/replies/${pubSlug}/access/#k=${repliesKey(o)}`;
         const rsvpSnippet = `<script src="${base}/js/pt-rsvp.js" data-order="${o.code}" defer></script>`;
         const custDigits = String(o.whatsapp || '').replace(/\D/g, '');
         const sendLinksMsg = o.rsvp
@@ -184,19 +184,26 @@
               <button type="button" class="adm-btn wine" data-copy="<%= repliesUrl %>">Copy Replies Link</button>
               <a class="adm-btn" href="<%= repliesUrl %>" target="_blank" rel="noopener">Open Replies (<%= o.replies %>) ↗</a>
             <% } %>
-            <a class="adm-btn" href="<%= guestUrl %><%= o.published ? '' : '?k=' + o.manage_key %>" target="_blank" rel="noopener">Open Invite ↗</a>
+            <a class="adm-btn" href="<%= guestUrl %>" target="_blank" rel="noopener">Open Invite ↗</a>
+            <button type="button" class="adm-btn" data-copy="<%= dashUrl %>">Copy Private Edit Link</button>
             <a class="adm-btn" href="<%= dashUrl %>" target="_blank" rel="noopener">Edit Details ↗</a>
             <% if (custDigits) { %>
               <a class="adm-btn wa" href="https://wa.me/<%= custDigits %>?text=<%= encodeURIComponent(sendLinksMsg) %>" target="_blank" rel="noopener">Send Links on WhatsApp ↗</a>
             <% } %>
             <% if (o.rsvp) { %>
-              <a class="adm-btn" href="/api/manage/<%= o.code %>/rsvps.csv?k=<%= o.manage_key %>">CSV ↓</a>
+              <a class="adm-btn" href="/api/manage/<%= o.code %>/rsvps.csv">CSV ↓</a>
             <% } %>
           </div>
 
           <details style="margin:12px 0;padding:12px 14px;border:1px solid rgba(255,255,255,.12);border-radius:6px;background:rgba(255,255,255,.03)">
-            <summary style="cursor:pointer;font-size:.84rem;font-weight:600;color:#fff">Attach custom website / vanity link &amp; RSVP script</summary>
+            <summary style="cursor:pointer;font-size:.84rem;font-weight:600;color:#fff">Website, private links &amp; RSVP script</summary>
             <div style="display:grid;gap:12px;margin-top:12px">
+              <form method="post" action="/admin/orders/<%= o.code %>/reset-links"
+                    data-confirm="Replace private links for <%= o.code %>? Previous edit and replies links and their sessions will stop working. The guest URL stays the same.">
+                <input type="hidden" name="csrf" value="<%= csrfToken %>">
+                <button class="adm-btn" type="submit">Replace Private Links</button>
+                <small>Use if a link was shared by mistake. Send the new links to the client afterwards.</small>
+              </form>
               <form method="post" action="/admin/orders/<%= o.code %>/slug" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
                 <input type="hidden" name="csrf" value="<%= csrfToken %>">
                 <span style="font-size:.8rem;color:var(--aash)">Custom link: <code>/i/</code></span>
@@ -345,7 +352,7 @@
     </div>
   </section>
 </main>
-<script>
+<script nonce="<%= nonce %>">
 document.addEventListener('click', async (e) => {
   const up = e.target.closest('[data-site-upload]');
   if (up) {

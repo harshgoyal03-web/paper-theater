@@ -23,7 +23,7 @@
     const prog = Array.isArray(det.programme) && det.programme.length ? det.programme : [{ title: '', time: '', details: '' }];
     const isWedding = (d ? d.occ : det.occ) !== 'birthday';
   %>
-    <div id="manageApp" data-code="<%= o.code %>" data-key="<%= key %>" data-rsvp="<%= o.rsvp ? '1' : '0' %>"
+    <div id="manageApp" data-code="<%= o.code %>" data-rsvp="<%= o.rsvp ? '1' : '0' %>"
       data-draft-label="<%= t('manage.draft') %>" data-pub-label="<%= t('manage.published') %>"
       data-publish-btn="<%= t('manage.publish') %>" data-unpublish-btn="<%= t('manage.unpublish') %>"
       data-saved-label="<%= t('manage.savedAt') %>">
@@ -59,7 +59,7 @@
             </div>
             <div class="mng-share-btns">
               <button type="button" class="btn btn-ghost" style="padding:9px 14px;font-size:.72rem" data-copy="<%= guestUrl %>" data-copied-label="<%= t('common.copied') %>"><%= t('common.copy') %></button>
-              <a class="btn btn-ghost" style="padding:9px 14px;font-size:.72rem" href="/i/<%= o.code %>/?k=<%= encodeURIComponent(key) %>" target="_blank" rel="noopener"><%= t('manage.preview') %> ↗</a>
+              <a class="btn btn-ghost" style="padding:9px 14px;font-size:.72rem" href="/i/<%= o.code %>/" target="_blank" rel="noopener"><%= t('manage.preview') %> ↗</a>
               <a class="btn btn-red" style="padding:9px 14px;font-size:.72rem" href="https://wa.me/?text=<%= encodeURIComponent(t('wa.share', { url: guestUrl })) %>" target="_blank" rel="noopener"><%= t('manage.shareWa') %> ↗</a>
             </div>
           </div>
@@ -278,7 +278,7 @@
 
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
             <button type="button" class="btn btn-ghost" id="refreshRsvpsBtn" style="padding:10px 18px;font-size:.74rem">↻ <%= t('manage.refresh') %></button>
-            <a class="btn btn-red" style="padding:10px 18px;font-size:.74rem" href="/api/manage/<%= o.code %>/rsvps.csv?k=<%= encodeURIComponent(key) %>">↓ <%= t('manage.csv') %></a>
+            <a class="btn btn-red" style="padding:10px 18px;font-size:.74rem" href="/api/manage/<%= o.code %>/rsvps.csv">↓ <%= t('manage.csv') %></a>
           </div>
 
           <div id="rsvpEmpty" class="mng-card" hidden><p style="color:var(--ash)"><%= t('manage.repliesNone') %></p></div>

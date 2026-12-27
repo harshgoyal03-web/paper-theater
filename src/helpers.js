@@ -10,7 +10,7 @@ export const baseUrl = (req) => config.publicUrl || `${req.protocol}://${req.get
 
 export const csvCell = (v) => {
   const s = String(v ?? '');
-  const safe = /^[=+\-@\t\r]/.test(s) ? `'${s}` : s;
+  const safe = /^(?:[\t\r\n]|\s*[=+\-@])/.test(s) ? `'${s}` : s;
   return `"${safe.replace(/"/g, '""')}"`;
 };
 
@@ -42,6 +42,7 @@ export function createRateLimit({ windowMs, max, onLimit }) {
     const key = req.ip || req.socket?.remoteAddress || 'unknown';
     const now = Date.now();
     let entry = hits.get(key);
+    if (!entry && hits.size >= 20000) return res.set('Retry-After', '60').sendStatus(429);
     if (!entry || entry.resetAt <= now) {
       entry = { count: 0, resetAt: now + windowMs };
       hits.set(key, entry);
@@ -69,7 +70,7 @@ export function locals(req, res, lang) {
   const absUrl = (p = '/') => `${origin}${p.startsWith('/') ? p : '/' + p}`;
   const canonicalPath = req.path.startsWith(`/${lang}/`) || req.path === `/${lang}` ? req.path : `/${lang}${rest}`;
   Object.assign(res.locals, {
-    lang, t, config, money, projects, studio: studio[lang], waLink, fill, query: req.query || {},
+    lang, t, config: { ...config, admin: undefined }, money, projects, studio: studio[lang], waLink, fill, query: req.query || {},
     selectedPlan: ['opening', 'invitation', 'custom'].includes(req.query.package) ? req.query.package : 'invitation',
     dir: config.rtl.includes(lang) ? 'rtl' : 'ltr',
     u: (p = '/') => `/${lang}${p}`,
@@ -139,7 +140,7 @@ const addHours = (time, h) => {
   const [hh, mm] = time.split(':').map(Number);
   return `${String(Math.min(23, hh + h)).padStart(2, '0')}:${String(mm || 0).padStart(2, '0')}`;
 };
-const icsEsc = (s) => String(s || '').replace(/[\\;,]/g, (m) => '\\' + m).replace(/\n/g, '\\n');
+const icsEsc = (s) => String(s || '').replace(/[\\;,]/g, (m) => '\\' + m).replace(/\r\n?|\n/g, '\\n');
 
 export function buildIcs(o) {
   const t = translator(o.lang || 'en');

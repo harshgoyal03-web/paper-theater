@@ -1,9 +1,10 @@
+import { hasGrant, mountAccess, privatePage } from '../auth.js';
 import express from 'express';
 import path from 'node:path';
 import { config } from '../config.js';
 import { isLang } from '../i18n/index.js';
 import { catalogue, findDesign, getOrder } from '../db.js';
-import { baseUrl, locals, orderMessage, safeEq, sampleInvitation } from '../helpers.js';
+import { baseUrl, locals, orderMessage, sampleInvitation } from '../helpers.js';
 
 const page = (view, data = {}) => async (req, res) => res.render(view, { title: null, ...data });
 
@@ -21,7 +22,7 @@ export function mountStorefront(app) {
       'Disallow: /es/manage/',
       'Disallow: /ru/manage/',
       'Disallow: /ar/manage/',
-      'Disallow: /en/order/done/',
+      ...config.languages.map(lang => 'Disallow: /' + lang + '/order/done/'),
       `Sitemap: ${origin}/sitemap.xml`,
       '',
     ].join('\n'));
@@ -81,7 +82,7 @@ export function mountStorefront(app) {
 
   site.get('/order/done/:code/', async (req, res, next) => {
     const o = await getOrder(req.params.code);
-    if (!o) return next();
+    if (!hasGrant(req, o, 'receipt')) return next();
     const d = await findDesign(o.design);
     res.render('done', { o, d, page: 'done', waText: orderMessage(res.locals.t, o, d) });
   });
@@ -109,14 +110,14 @@ export function mountStorefront(app) {
     res.render('invite', { d, inv: sampleInvitation(res.locals.t, d), demo: true, code: null, page: 'invite' });
   });
 
-  site.get('/manage/:code/', async (req, res) => {
-    const o = await getOrder(req.params.code);
-    const ok = o && safeEq(o.manage_key, String(req.query.k || ''));
-    const d = ok ? await findDesign(o.design) : null;
-    const pubSlug = ok ? (o.custom_slug || o.code) : '';
-    res.status(ok ? 200 : 404).render('manage', {
-      o: ok ? o : null, d, key: req.query.k, page: 'manage',
-      guestUrl: ok ? `${baseUrl(req)}/i/${pubSlug}/` : '',
+  mountAccess(site, '/manage/:code/access/', 'manage', getOrder);
+  site.get('/manage/:code/', privatePage('manage', getOrder), async (req, res) => {
+    const o = req.order;
+    const d = await findDesign(o.design);
+    const pubSlug = o.custom_slug || o.code;
+    res.render('manage', {
+      o, d, page: 'manage',
+      guestUrl: `${baseUrl(req)}/i/${pubSlug}/`,
     });
   });
 }

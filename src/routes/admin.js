@@ -11,7 +11,7 @@ import { translator } from '../i18n/index.js';
 import { catalogue, findDesign, getOrder, newOrderCode, token, cleanSlug } from '../db.js';
 import { isZip, extractSite, saveSingleHtml } from '../zip.js';
 import { orderTotal } from '../whatsapp.js';
-import { adminCsrf, adminOnly, csrfForExp, getAdminExp, sameOriginOk, sign } from '../auth.js';
+import { adminCsrf, adminOnly, adminSession, csrfForSession, editKey, endAdmin, repliesKey, sameOriginOk, startAdmin } from '../auth.js';
 import { VALID_STATUSES, baseUrl, clip, createRateLimit, csvCell, locals, safeBackQuery, safeEq } from '../helpers.js';
 
 const loginLimit = createRateLimit({ windowMs: 15 * 60 * 1000, max: 10 });
@@ -25,18 +25,15 @@ export function mountAdmin(app) {
     if (!sameOriginOk(req)) {
       return res.status(403).render('admin/login', { error: 'Request blocked. Please reload this page and sign in again.' });
     }
-    if (!safeEq(req.body.password || '', config.admin.password)) {
+    if (typeof req.body?.password !== 'string' || !safeEq(req.body.password, config.admin.password)) {
       return res.status(401).render('admin/login', { error: 'Wrong password' });
     }
-    const exp = String(Date.now() + 1000 * 60 * 60 * 12);
-    const secureFlag = req.secure ? '; Secure' : '';
-    res.set('Set-Cookie', `sealed_admin=${encodeURIComponent(exp + '.' + sign(exp))}; HttpOnly; SameSite=Lax; Path=/; Max-Age=43200${secureFlag}`);
+    startAdmin(req, res);
     res.redirect('/admin');
   });
 
   app.post('/admin/logout', adminOnly, adminCsrf, async (req, res) => {
-    const secureFlag = req.secure ? '; Secure' : '';
-    res.set('Set-Cookie', `sealed_admin=; HttpOnly; SameSite=Lax; Path=/; Max-Age=0${secureFlag}`);
+    endAdmin(req, res);
     res.redirect('/admin/login');
   });
 
@@ -54,7 +51,7 @@ export function mountAdmin(app) {
     const designs = await catalogue({ includeHidden: true });
     res.render('admin/index', {
       t: translator('en'), orders, counts, status, leads, stats,
-      designs, base: baseUrl(req), findDesign: slug => designs.find(d=>d.slug===slug),
+      designs, editKey, repliesKey, base: baseUrl(req), findDesign: slug => designs.find(d=>d.slug===slug),
       notice: req.query.saved ? String(req.query.saved).slice(0, 140) : '',
       error: req.query.error ? String(req.query.error).slice(0, 200) : '',
     });
@@ -120,7 +117,7 @@ export function mountAdmin(app) {
     const rsvp = pkg === 'custom' ? 1 : (b.enable_rsvp ? 1 : Number(config.packages[pkg].rsvp));
     const total = orderTotal(pkg);
     const code = await newOrderCode(d.slug);
-    const key = token(12);
+    const key = token(24);
     const nowIso = new Date().toISOString();
     await query(`INSERT INTO orders (code, custom_slug, manage_key, design, package, rsvp, name_a, name_b, event_date, whatsapp, total, lang, status, published, approved_at, paid_at, details)
                 VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11, 'en', 'paid', $12, $13, to_char(now() AT TIME ZONE 'UTC','YYYY-MM-DD HH24:MI:SS'), $14)`,
@@ -138,6 +135,11 @@ export function mountAdmin(app) {
       }),
     );
     res.redirect('/admin?saved=' + encodeURIComponent(`Client links created for ${nameA}${nameB ? ' & ' + nameB : ''} — Order ${code}${customSlug ? ' (/i/' + customSlug + '/)' : ''} is live!`) + '#orders');
+  });
+
+  app.post('/admin/orders/:code/reset-links', adminOnly, adminCsrf, async (req, res) => {
+    await query('UPDATE orders SET manage_key=$1 WHERE code=$2', token(24), req.params.code);
+    res.redirect(303, '/admin?saved=' + encodeURIComponent('Private links replaced. Share the new links with the client.') + '#orders');
   });
 
   app.post('/admin/orders/:code/slug', adminOnly, adminCsrf, async (req, res) => {
@@ -175,12 +177,14 @@ export function mountAdmin(app) {
     res.redirect('/admin?saved=' + encodeURIComponent(`External website linked to ${o.code}.`) + '#orders');
   });
 
-  app.post('/admin/orders/:code/site-upload', express.raw({ type: () => true, limit: '50mb' }), async (req, res) => {
-    const exp = getAdminExp(req);
-    if (!exp) return res.status(401).json({ error: 'Not signed in.' });
-    if (!sameOriginOk(req) || !safeEq(req.get('x-csrf-token') || '', csrfForExp(exp))) {
+  app.post('/admin/orders/:code/site-upload', (req, res, next) => {
+    const id = adminSession(req);
+    if (!id) return res.status(401).json({ error: 'Not signed in.' });
+    if (!sameOriginOk(req) || !safeEq(req.get('x-csrf-token') || '', csrfForSession(id))) {
       return res.status(403).json({ error: 'Session expired. Refresh the page and try again.' });
     }
+    next();
+  }, express.raw({ type: () => true, limit: '50mb', inflate: false }), async (req, res) => {
     const o = await getOrder(req.params.code);
     if (!o) return res.status(404).json({ error: 'Order not found.' });
     const buf = Buffer.isBuffer(req.body) ? req.body : Buffer.alloc(0);

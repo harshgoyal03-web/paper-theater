@@ -85,7 +85,7 @@
     const slug = Object.hasOwn(samples,u.hostname) ? samples[u.hostname] :
       [...Object.values(samples),'temple-of-light','pearl-letter'].find(id=>studioLink && u.pathname.startsWith('/examples/'+id+'/'));
     if(slug){location.assign('/examples/'+slug+'/full/'+u.search+u.hash);return}
-    if(studioLink && /^\/(i\/[\w-]+|replies\/[\w-]+|(?:en|es|ar|ru)\/manage\/[\w-]+)\/?$/.test(u.pathname)) location.assign(u.pathname+u.search+u.hash);
+    if(studioLink && /^\/(i\/[\w-]+|replies\/[\w-]+(?:\/access)?|(?:en|es|ar|ru)\/manage\/[\w-]+(?:\/access)?)\/?$/.test(u.pathname)) location.assign(u.pathname+u.search+u.hash);
     else {link.setCustomValidity('Enter the complete invitation link, replies link, or order code from Paper Theater.');link.reportValidity()}
   });
   const form=$('#request-form');

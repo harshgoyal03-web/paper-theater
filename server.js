@@ -2,6 +2,7 @@ import 'express-async-errors';
 import './src/db.js';
 import { mountPreview } from './src/preview.js';
 import express from 'express';
+import { basePolicy, pagePolicy, protectMedia } from './src/security.js';
 import compression from 'compression';
 import exampleRedirects from './src/example-redirects.json' with { type: 'json' };
 import path from 'node:path';
@@ -25,6 +26,7 @@ app.set('views', path.join(__dirname, 'views'));
 
 // Security headers (SAMEORIGIN allows local /examples/.../index.html previews in iframes)
 app.use((req, res, next) => {
+  res.setHeader('Content-Security-Policy', basePolicy);
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
   res.setHeader('X-Frame-Options', 'SAMEORIGIN');
@@ -58,9 +60,11 @@ if (config.publicUrl === 'https://papertheater.studio') {
   });
 }
 
-app.use(compression({ threshold: 1024 }));
-app.use(express.json({ limit: '200kb' }));
-app.use(express.urlencoded({ extended: false, limit: '200kb' }));
+app.use(compression({ threshold: 1024, filter: (req, res) =>
+  (!res.locals.privatePage || res.locals.publicInvite) && !req.headers.range && compression.filter(req, res) }));
+app.use(protectMedia);
+app.use(express.json({ limit: '200kb', inflate: false }));
+app.use(express.urlencoded({ extended: false, limit: '200kb', inflate: false }));
 
 // Static assets with tuned cache lifetimes
 const publicDir = path.join(__dirname, 'public');
@@ -74,8 +78,7 @@ app.use('/examples', (req, res, next) => {
 app.use('/examples', express.static(path.join(publicDir, 'examples'), {
   maxAge: '7d',
   setHeaders(res, file) {
-    if (['temple-of-light', 'pearl-letter'].some(slug =>
-      file === path.join(publicDir, 'examples', slug, 'full', 'index.html'))) {
+    if (file.endsWith('.html')) {
       res.setHeader('Cache-Control', 'no-cache');
     }
   }
@@ -83,6 +86,8 @@ app.use('/examples', express.static(path.join(publicDir, 'examples'), {
 app.use('/media', express.static(path.join(publicDir, 'media'), { maxAge: '7d' }));
 app.use('/img', express.static(path.join(publicDir, 'img'), { maxAge: '7d' }));
 app.use(express.static(publicDir, { maxAge: '1d' }));
+
+app.use(pagePolicy);
 
 // Health check
 app.get('/health', async (req, res) => {
@@ -113,20 +118,23 @@ app.use((err, req, res, next) => {
   res.status(err.status || 500).send('Request could not be completed.');
 });
 
-// Start server
-const server = app.listen(config.port, () => {
-  console.log(`\n  ✦ ${config.brand.name} is running → http://localhost:${config.port}/en/`);
-  console.log('Database connected');
-});
+export { app };
+if (process.env.NODE_ENV !== 'test') startServer();
 
-function shutdown(sig) {
-  console.log(`\n  ✦ Received ${sig} — saving database and shutting down cleanly…`);
-  server.close(async () => {
-    await pool.end();
-    process.exit(0);
+function startServer() {
+  const server = app.listen(config.port, () => {
+    console.log(`\n  ✦ ${config.brand.name} is running → http://localhost:${config.port}/en/`);
+    console.log('Database connected');
   });
-  setTimeout(() => process.exit(0), 5000).unref?.();
-}
-process.on('SIGTERM', () => shutdown('SIGTERM'));
-process.on('SIGINT', () => shutdown('SIGINT'));
 
+  function shutdown(sig) {
+    console.log(`\n  ✦ Received ${sig} — saving database and shutting down cleanly…`);
+    server.close(async () => {
+      await pool.end();
+      process.exit(0);
+    });
+    setTimeout(() => process.exit(0), 5000).unref?.();
+  }
+  process.on('SIGTERM', () => shutdown('SIGTERM'));
+  process.on('SIGINT', () => shutdown('SIGINT'));
+}

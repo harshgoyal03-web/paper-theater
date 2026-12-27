@@ -3,16 +3,18 @@ import { config } from '../config.js';
 import { translator, isLang } from '../i18n/index.js';
 import { findDesign, getOrder, newOrderCode, token } from '../db.js';
 import { waLink, orderTotal } from '../whatsapp.js';
-import { isAdmin } from '../auth.js';
-import { clip, createRateLimit, csvCell, orderMessage, safeEq } from '../helpers.js';
+import { grant, hasGrant, isAdmin, sameOriginOk } from '../auth.js';
+import { clip, createRateLimit, csvCell, orderMessage } from '../helpers.js';
 
 const orderLimit = createRateLimit({ windowMs: 15 * 60 * 1000, max: 20 });
 const leadLimit = createRateLimit({ windowMs: 15 * 60 * 1000, max: 60 });
 const rsvpLimit = createRateLimit({ windowMs: 15 * 60 * 1000, max: 30 });
 
 async function manageAuth(req, res, next) {
+  const read = req.method === 'GET' || req.method === 'HEAD';
+  if (!read && !sameOriginOk(req)) return res.sendStatus(403);
   const o = await getOrder(req.params.code);
-  if (!o || !safeEq(o.manage_key, String(req.query.k || req.body?.k || ''))) {
+  if (!o || !(hasGrant(req, o, 'manage') || (read && (hasGrant(req, o, 'replies') || isAdmin(req))))) {
     return res.status(404).json({ error: 'not found' });
   }
   if (!['paid', 'in_progress', 'delivered'].includes(o.status)) {
@@ -43,12 +45,13 @@ export function mountApi(app) {
     const code = await newOrderCode(d.slug);
     await query(`INSERT INTO orders (code, manage_key, design, package, rsvp, opening_colour, name_a, name_b, age, event_date, email, whatsapp, instagram, brief, total, lang, status, details)
                 VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16, 'new', $17)`,
-      code, token(12), d.slug, pkg, rsvp, clip(b.colour, 120), nameA, clip(b.nameB, 60), clip(b.age, 4),
+      code, token(24), d.slug, pkg, rsvp, clip(b.colour, 120), nameA, clip(b.nameB, 60), clip(b.age, 4),
       clip(b.date, 10), clip(b.email, 120), whatsapp, clip(b.instagram, 60),
       pkg === 'custom' ? clip(b.brief, 2000) : '', total, lang,
       JSON.stringify({ occ: d.occ, questionnaire: { companion: true, children: false }, music: 'template' }),
     );
     const o = await getOrder(code);
+    grant(req, res, o, 'receipt');
     res.json({ code, wa: waLink(orderMessage(t, o, d)), done: `/${lang}/order/done/${code}/` });
   });
 
@@ -96,11 +99,11 @@ export function mountApi(app) {
   });
 
   app.get('/api/manage/:code/rsvps', manageAuth, async (req, res) => {
-    res.json({ rsvps: await all(`SELECT * FROM rsvps WHERE order_code=$1 ORDER BY created_at DESC`, req.order.code) });
+    res.json({ rsvps: await all(`SELECT guest_name, attending, companion_name, children, meal, drink, moments, travel, accommodation, contact, note, created_at, updated_at FROM rsvps WHERE order_code=$1 ORDER BY created_at DESC`, req.order.code) });
   });
 
   app.get('/api/manage/:code/rsvps.csv', manageAuth, async (req, res) => {
-    const rows = await all(`SELECT * FROM rsvps WHERE order_code=$1 ORDER BY created_at`, req.order.code);
+    const rows = await all(`SELECT guest_name, attending, companion_name, children, meal, drink, moments, travel, accommodation, contact, note, created_at, updated_at FROM rsvps WHERE order_code=$1 ORDER BY created_at`, req.order.code);
     const cols = ['guest_name', 'attending', 'companion_name', 'children', 'meal', 'drink', 'moments', 'travel', 'accommodation', 'contact', 'note', 'created_at', 'updated_at'];
     const csv = '\uFEFF' + [cols.join(','), ...rows.map((r) => cols.map((c) => csvCell(r[c])).join(','))].join('\r\n');
     res.type('text/csv').set('Content-Disposition', `attachment; filename="guest-replies-${req.order.code}.csv"`).send(csv);
@@ -110,7 +113,7 @@ export function mountApi(app) {
     const raw = clip(req.query.q, 120);
     if (!raw) return res.json({ ok: false });
     const o = await getOrder(raw);
-    if (!o) return res.json({ ok: false });
+    if (!o?.published) return res.json({ ok: false });
     res.json({ ok: true, url: `/i/${o.custom_slug || o.code}/` });
   });
 
@@ -148,7 +151,7 @@ export function mountApi(app) {
     res.status(204).end();
   });
 
-  app.post('/api/rsvp/:code', async (req, res, next) => (isAdmin(req) ? next() : rsvpLimit(req, res, next)), async (req, res) => {
+  app.post('/api/rsvp/:code', rsvpLimit, async (req, res) => {
     res.setHeader('Access-Control-Allow-Origin', '*');
     const o = await getOrder(req.params.code);
     if (!o || !o.published || !o.rsvp) return res.status(404).json({ error: 'not found' });

@@ -1,0 +1,160 @@
+// Loopback only. Never connect tests to Postgres or use real orders or credentials.
+import { registerHooks } from 'node:module';
+import { randomBytes } from 'node:crypto';
+import { once } from 'node:events';
+import assert from 'node:assert/strict';
+import { designs } from './src/designs.js';
+
+delete process.env.DATABASE_URL;
+delete process.env.DYNO;
+Object.assign(process.env, {
+  NODE_ENV: 'test', PT_MODE: 'production', PUBLIC_URL: 'https://papertheater.studio',
+  SESSION_SECRET: randomBytes(32).toString('hex'), ADMIN_PASSWORD: randomBytes(24).toString('hex')
+});
+
+const order = {
+  code: 'TEST', name_a: 'Guest', name_b: 'Test', whatsapp: '0000000000', lang: 'en',
+  package: 'custom', rsvp: 1, published: 1, design: 'pearl-letter', status: 'paid',
+  event_date: '2030-02-01', created_at: '2026-12-01', total: 2499,
+  details: '{}', manage_key: randomBytes(24).toString('hex')
+};
+
+const pg = new URL('./src/postgres.js', import.meta.url).href;
+registerHooks({
+  load(url, context, next) {
+    if (url !== pg) return next(url, context);
+    return { shortCircuit: true, format: 'module', source: `
+      const o = ${JSON.stringify(order)};
+      export const pool = {}, transaction = async () => {throw Error('Unexpected transaction')};
+      export async function query(sql, code, key) {
+        if (sql.startsWith('UPDATE orders SET manage_key')) o.manage_key = code;
+        if (sql.startsWith('INSERT INTO orders')) { o.code = code; o.manage_key = key; }
+      }
+      export async function all(sql) {
+        if (sql.includes('SELECT o.*')) return [o];
+        if (sql.includes('FROM design_state')) return [{slug: o.design, status:'live'}];
+        if (sql.includes('FROM rsvps WHERE')) return [{guest_name:'A & B <Guest>', attending:'yes'}];
+        return [];
+      }
+      export async function one(sql, code) {
+        if (sql.startsWith('SELECT 1 FROM orders')) return;
+        if (sql.startsWith('SELECT body')) return {body:Buffer.from('<html><body>Example</body></html>')};
+        if (sql.startsWith('SELECT * FROM orders')) {
+          if (code === 'draft') return {...o, code, published:0};
+          if (code === 'upload') return {...o, code, site_type:'zip'};
+          return code === o.code ? o : undefined;
+        }
+        return {n:0, s:0};
+      }
+    ` };
+  }
+});
+
+const { app } = await import('./server.js');
+const { editKey, repliesKey } = await import('./src/auth.js');
+const server = app.listen(0, '127.0.0.1');
+await once(server, 'listening');
+const origin = 'http://127.0.0.1:' + server.address().port;
+let requests = 0;
+async function request(path, expected, { cookie, data, headers = {}, method } = {}) {
+  if (cookie) headers.cookie = cookie;
+  if (data) headers.origin = origin;
+  const res = await fetch(origin + path, {
+    method: method || (data ? 'POST' : 'GET'), headers, redirect: 'manual',
+    body: data && new URLSearchParams(data), signal: AbortSignal.timeout(4000)
+  });
+  assert.equal(res.status, expected, path.split('?')[0] + ' returned ' + res.status);
+  requests++;
+  return res;
+}
+function cookieOf(res) {
+  const value = res.headers.get('set-cookie');
+  assert.match(value, /HttpOnly.*SameSite=Strict/);
+  return value.split(';')[0];
+}
+async function page(path, cookie) {
+  const res = await request(path, 200, {cookie});
+  const html = await res.text();
+  const policy = res.headers.get('content-security-policy');
+  const nonce = policy.match(/'nonce-([^']+)'/)[1];
+  for (const tag of html.matchAll(/<script\b[^>]*>/gi)) assert(tag[0].includes('nonce="' + nonce + '"'), path);
+  if (path !== '/en/') {
+    assert.match(res.headers.get('cache-control'), /no-store/);
+    assert.match(res.headers.get('x-robots-tag'), /noindex/);
+    assert(!html.includes('cloudflareinsights.com'));
+    assert(!html.includes(order.manage_key));
+  }
+  return html;
+}
+
+try {
+  await page('/en/');
+  const home = await request('/en/', 200, {headers:{'accept-encoding':'gzip'}});
+  assert.equal(home.headers.get('content-encoding'),'gzip');
+  await home.arrayBuffer();
+  await page('/admin/login');
+  await request('/admin/orders/TEST/site-upload', 401, {method:'POST'});
+  const login = await request('/admin/login', 302, {data:{password:process.env.ADMIN_PASSWORD}});
+  const admin = cookieOf(login);
+  await request('/admin/orders/TEST/site-upload', 403, {cookie:admin, method:'POST'});
+  const dashboard = await page('/admin', admin);
+  assert(dashboard.includes(editKey(order)) && dashboard.includes(repliesKey(order)));
+  const csrf = dashboard.match(/name="csrf" value="([^"]+)"/)[1];
+
+  await request('/i/draft/calendar.ics', 404);
+  await request('/i/draft/', 403);
+  await request('/i/TEST/calendar.ics', 200);
+  await page('/i/TEST/');
+  const uploaded = await request('/i/upload/', 200);
+  const sandbox = uploaded.headers.get('content-security-policy');
+  assert(sandbox.includes('sandbox allow-scripts') && !sandbox.includes('allow-same-origin'));
+  assert((await uploaded.text()).includes('pt-rsvp.js'));
+  await request('/api/rsvp/TEST', 200, {data:{name:'Test', attending:'yes'}});
+
+  const read = '/replies/TEST/', manage = '/en/manage/TEST/';
+  await request(read, 404);
+  await page(read + 'access/');
+  const old = await request(read + '?k=' + order.manage_key, 303);
+  assert.equal(old.headers.get('location'), read);
+  await page(read, cookieOf(old));
+  const viewer = cookieOf(await request(read + 'access/', 204, {data:{k:repliesKey(order)}}));
+  const replies = await page(read, viewer);
+  assert(replies.includes('&lt;Guest&gt;'));
+  await request('/api/manage/TEST/rsvps', 200, {cookie:viewer});
+  await request('/api/manage/TEST/rsvps.csv', 200, {cookie:viewer});
+  await request(manage, 404, {cookie:viewer});
+  await request('/api/manage/TEST', 404, {cookie:viewer, method:'PUT', data:{nameA:'Guest'}});
+  await request(manage + 'access/', 404, {data:{k:order.manage_key}});
+  const editor = cookieOf(await request(manage + 'access/', 204, {data:{k:editKey(order)}}));
+  await page(manage, editor);
+  await request('/api/manage/TEST', 200, {cookie:editor, method:'PUT', data:{nameA:'Guest'}});
+  await request('/admin/orders/TEST/reset-links', 303, {cookie:admin, data:{csrf}});
+  await request(read, 404, {cookie:viewer});
+  await request(manage, 404, {cookie:editor});
+  await request(read + 'access/', 404, {data:{k:repliesKey(order)}});
+  await page('/i/TEST/');
+  await request('/admin/logout', 302, {cookie:admin, data:{csrf}});
+  await request('/admin', 302, {cookie:admin});
+  const receipt = await request('/api/orders', 200, {data:{
+    nameA:'Test', whatsapp:'0000000000', package:'custom', design:'pearl-letter'
+  }});
+  const {done} = await receipt.json();
+  await request(done, 404);
+  await page(done, cookieOf(receipt));
+
+  for (const {example} of designs.filter(d => d.example)) {
+    for (const url of new Set([example.url, example.preview])) {
+      const res = await request(url, 200);
+      assert((await res.text()).includes('shared/catalogue.js?v=2'));
+    }
+    const video = await request(example.opening, 206, {headers:{range:'bytes=0-127'}});
+    assert.equal((await video.arrayBuffer()).byteLength, 128);
+    assert.equal(video.headers.get('cross-origin-resource-policy'), 'same-origin');
+    assert.match(video.headers.get('cache-control'), /max-age=604800/);
+    await request(example.opening, 403, {method:'HEAD', headers:{'sec-fetch-site':'cross-site'}});
+  }
+  console.log(requests, 'offline HTTP checks passed for private access, delivery and demo media.');
+} finally {
+  server.close();
+  server.closeAllConnections();
+}

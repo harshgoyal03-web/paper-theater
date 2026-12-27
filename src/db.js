@@ -26,7 +26,7 @@ export const token = (n = 8) => randomBytes(n).toString('hex');
 export async function newOrderCode(design) {
   const prefix = design.split('-').map((p) => p[0]).join('').toUpperCase().slice(0, 3);
   for (;;) {
-    const code = `${prefix}-${randomBytes(3).toString('hex').toUpperCase()}`;
+    const code = `${prefix}-${randomBytes(8).toString('hex').toUpperCase()}`;
     if (!await one(`SELECT 1 FROM orders WHERE code = $1`, code)) return code;
   }
 }

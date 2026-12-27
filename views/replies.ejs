@@ -234,10 +234,10 @@ a{color:inherit;text-decoration:none}
 
   <p class="rp-foot">Read-only guest replies dashboard powered by <strong><%= config.brand.name %></strong> · Private link — share only with family or your planner.</p>
 
-  <script>
+  <script nonce="<%= nonce %>" data-api="<%= apiUrl %>" data-rows="<%= JSON.stringify(rsvps) %>">
   (() => {
-    const API_URL = <%- JSON.stringify(apiUrl) %>;
-    let rows = <%- JSON.stringify(rsvps) %>;
+    const API_URL = document.currentScript.dataset.api;
+    let rows = JSON.parse(document.currentScript.dataset.rows);
     let filter = 'all';
     let query = '';
 

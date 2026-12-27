@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Private link · Paper Theater</title>
+<body>
+<p>Opening your private link…</p>
+<noscript>Enable JavaScript to open this link.</noscript>
+<script nonce="<%= nonce %>">
+(async () => {
+  const k = new URLSearchParams(location.hash.slice(1)).get('k');
+  try {
+    if (k) {
+      const result = await fetch(location.pathname, {
+        method: 'POST', body: new URLSearchParams({ k }), redirect: 'error'
+      });
+      if (result.ok) return location.replace(location.pathname.replace(/access\/?$/, ''));
+    }
+    document.querySelector('p').textContent = 'This private link is invalid. Ask Paper Theater for a new one.';
+  } catch {
+    document.querySelector('p').textContent = 'Could not open this link. Please refresh to try again.';
+  }
+})();
+</script>
+</body>
+</html>

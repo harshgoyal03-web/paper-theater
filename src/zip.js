@@ -43,6 +43,7 @@ function entryData(buf, e) {
   if (e.lho + 30 > buf.length || buf.readUInt32LE(e.lho) !== 0x04034b50) throw new Error('The ZIP file is damaged.');
   const start = e.lho + 30 + buf.readUInt16LE(e.lho + 26) + buf.readUInt16LE(e.lho + 28);
   const raw = buf.subarray(start, start + e.csize);
+  if (raw.length !== e.csize) throw Error('Truncated ZIP entry');
   if (e.method === 0) { if (raw.length !== e.usize) throw Error('Invalid file size'); return raw; }
   if (e.method === 8) return inflateRawSync(raw, {maxOutputLength: Math.max(1,e.usize)});
   throw new Error('Unsupported ZIP compression. Please re-zip the folder normally.');
@@ -52,15 +53,22 @@ function entryData(buf, e) {
 export function extractSite(buf, destDir) {
   const entries = readEntries(buf);
   const files = [];
+  const seen = new Set();
   for (const e of entries) {
     let name = e.name.replace(/\\/g, '/');
     if (name.endsWith('/')) continue;
+    if (name.length > 512 || /[:\x00-\x1f]/.test(name) || name.split('/').includes('..') || name.startsWith('/')) {
+      throw Error('Invalid ZIP path');
+    }
     name = path.posix.normalize(name).replace(/^(\.\/)+/, '');
     if (!name || name.startsWith('..') || path.posix.isAbsolute(name)) continue;
     const parts = name.split('/');
     if (parts[0] === '__MACOSX' || parts.some((p) => p.startsWith('.'))) continue;
     const ext = path.posix.extname(name).slice(1).toLowerCase();
     if (!ALLOWED.has(ext)) continue;
+    if (parts.some(p => /[ .]$|^(con|prn|aux|nul|com\d|lpt\d)(\.|$)/i.test(p)) || seen.has(name.toLowerCase())) throw Error('Invalid or duplicate filename');
+    seen.add(name.toLowerCase());
+    if (/^html?$/.test(ext) && e.usize > 5 * 1024 * 1024) throw Error('HTML file too large');
     files.push({ name, e });
   }
   if (!files.length) throw new Error('No website files were found inside the ZIP.');
@@ -76,6 +84,7 @@ export function extractSite(buf, destDir) {
     const target = path.join(destDir, f.name);
     if (!target.startsWith(destDir + path.sep)) continue;
     const data = entryData(buf, f.e);
+    if (data.length !== f.e.usize) throw Error('Invalid ZIP entry size');
     mkdirSync(path.dirname(target), { recursive: true });
     writeFileSync(target, data);
     bytes += data.length;
@@ -86,6 +95,7 @@ export function extractSite(buf, destDir) {
 export function saveSingleHtml(html, destDir) {
   rmSync(destDir, { recursive: true, force: true });
   mkdirSync(destDir, { recursive: true });
+  if (Buffer.byteLength(html) > 5 * 1024 * 1024 || !/<(?:!doctype html|html|head|body)\b/i.test(html)) throw Error('Invalid HTML document');
   writeFileSync(path.join(destDir, 'index.html'), html);
   return { count: 1, bytes: html.length };
 }

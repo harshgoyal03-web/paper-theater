@@ -5,7 +5,6 @@
   if (!app) return;
 
   const code = app.dataset.code || '';
-  const key = app.dataset.key || '';
   const hasRsvp = app.dataset.rsvp === '1';
 
   // ── Tabs ──
@@ -28,7 +27,7 @@
       const next = pubBtn.dataset.published !== '1';
       pubBtn.disabled = true;
       try {
-        const res = await fetch(`/api/manage/${encodeURIComponent(code)}/publish?k=${encodeURIComponent(key)}`, {
+        const res = await fetch(`/api/manage/${encodeURIComponent(code)}/publish`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ published: next }),
@@ -121,7 +120,7 @@
       const btn = detailsForm.querySelector('button[type="submit"]');
       if (btn) btn.disabled = true;
       try {
-        const res = await fetch(`/api/manage/${encodeURIComponent(code)}?k=${encodeURIComponent(key)}`, {
+        const res = await fetch(`/api/manage/${encodeURIComponent(code)}`, {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(payload),
@@ -142,7 +141,7 @@
   if (refreshBtn) refreshBtn.addEventListener('click', loadRsvps);
 
   async function loadRsvps() {
-    const res = await fetch(`/api/manage/${encodeURIComponent(code)}/rsvps?k=${encodeURIComponent(key)}`);
+    const res = await fetch(`/api/manage/${encodeURIComponent(code)}/rsvps`);
     if (!res.ok) return;
     const { rsvps = [] } = await res.json();
 

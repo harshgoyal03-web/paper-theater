@@ -1,38 +1,32 @@
+import { isolateUpload } from '../security.js';
+import { canPreview, mountAccess, privatePage } from '../auth.js';
 import { sendAsset } from '../sites.js';
 import { one, all } from '../postgres.js';
 import { isLang } from '../i18n/index.js';
 import { findDesign, getOrder } from '../db.js';
-import { baseUrl, buildIcs, locals, orderInvitation, safeEq } from '../helpers.js';
+import { baseUrl, buildIcs, locals, orderInvitation } from '../helpers.js';
 
 export function mountInvitations(app) {
   // Read-only Guest Replies dashboard (Signature / RSVP orders)
-  app.get('/replies/:code', async (req, res) => {
-    if (!req.path.endsWith('/')) {
-      return res.redirect(301, `/replies/${req.params.code}/` + req.url.slice(req.path.length));
-    }
+  mountAccess(app, '/replies/:code/access/', 'replies', getOrder);
+  app.get('/replies/:code', privatePage('replies', getOrder), async (req, res) => {
     locals(req, res, 'en');
-    const o = await getOrder(req.params.code);
-    const ok = o && safeEq(o.manage_key, String(req.query.k || ''));
-    if (!ok) {
-      return res.status(404).render('replies', {
-        o: null, d: null, rsvps: [], guestUrl: '', apiUrl: '', csvUrl: '', page: 'replies',
-      });
-    }
+    const o = req.order;
     const d = await findDesign(o.design);
-    const rsvps = await all(`SELECT * FROM rsvps WHERE order_code=$1 ORDER BY created_at DESC`, o.code);
+    const rsvps = await all(`SELECT guest_name, attending, companion_name, children, meal, drink, moments, travel, accommodation, contact, note, created_at, updated_at FROM rsvps WHERE order_code=$1 ORDER BY created_at DESC`, o.code);
     const pubSlug = o.custom_slug || o.code;
     res.render('replies', {
       o, d, rsvps, page: 'replies',
       guestUrl: `${baseUrl(req)}/i/${pubSlug}/`,
-      apiUrl: `/api/manage/${o.code}/rsvps?k=${encodeURIComponent(o.manage_key)}`,
-      csvUrl: `/api/manage/${o.code}/rsvps.csv?k=${encodeURIComponent(o.manage_key)}`,
+      apiUrl: `/api/manage/${o.code}/rsvps`,
+      csvUrl: `/api/manage/${o.code}/rsvps.csv`,
     });
   });
 
   // Calendar (.ics) download
-  app.get('/i/:code/calendar.ics', async (req, res, next) => {
+  app.get('/i/:code/calendar.ics', async (req, res) => {
     const o = await getOrder(req.params.code);
-    if (!o || !/^\d{4}-\d{2}-\d{2}$/.test(o.event_date || '')) return next();
+    if (!o || (!o.published && !canPreview(req, o)) || !/^\d{4}-\d{2}-\d{2}$/.test(o.event_date || '')) return res.sendStatus(404);
     res.type('text/calendar')
       .set('Content-Disposition', `attachment; filename="${o.code}.ics"`)
       .send(buildIcs(o));
@@ -48,7 +42,11 @@ export function mountInvitations(app) {
     }
     const o = await getOrder(req.params.code);
     if (!o) return next();
-    const preview = req.query.k && safeEq(o.manage_key, String(req.query.k));
+    if (req.query.k !== undefined) {
+      return res.redirect(303, rawPath);
+    }
+    const preview = !o.published && canPreview(req, o);
+    if (o.published) res.locals.publicInvite = true;
     if (!o.published && !preview) {
       const lang = isLang(o.lang) ? o.lang : 'en';
       locals(req, res, lang);
@@ -60,6 +58,7 @@ export function mountInvitations(app) {
     }
 
     if (o.site_type === 'zip') {
+      if (!isolateUpload(req, res, preview)) return res.sendStatus(403);
 
       if (req.path === '/' || req.path === '/index.html') {
         const index = await one("SELECT body FROM site_files WHERE order_code=$1 AND name='index.html'",o.code);
