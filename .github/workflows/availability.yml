@@ -13,24 +13,44 @@ jobs:
         run: |
           node --input-type=module <<'NODE'
           import { setTimeout as wait } from 'node:timers/promises';
-          async function get(path) {
-            const r = await fetch('https://papertheater.studio' + path, {
-              signal: AbortSignal.timeout(12000), redirect: 'error'
-            });
-            if (r.status !== 200) throw Error(path + ' returned ' + r.status);
-            return r;
+          const origin = 'https://papertheater-studio-a58b8a36f621.herokuapp.com';
+          const site = 'https://papertheater.studio';
+          async function check(url, verify) {
+            for (let attempt = 1; attempt <= 3; attempt++) {
+              try {
+                const r = await fetch(url, {
+                  headers: { 'user-agent': 'PaperTheater-Availability/1.0' },
+                  signal: AbortSignal.timeout(12000), redirect: 'error'
+                });
+                if (url.startsWith(site + '/') && r.status === 403 && r.headers.get('cf-mitigated') === 'challenge') {
+                  await r.body?.cancel();
+                  console.log('::warning::Cloudflare challenged the public check. Public page unverified. Check in a browser.');
+                  return;
+                }
+                if (r.status !== 200) throw Error('HTTP ' + r.status);
+                await verify(r);
+                console.log(url + ' OK');
+                return;
+              } catch (error) {
+                if (attempt === 3) throw Error(url + ' failed: ' + error.message);
+                await wait(15000);
+              }
+            }
           }
-          for (let attempt = 1; attempt <= 3; attempt++) {
-            try {
-              const health = await (await get('/health')).json();
-              if (!health.ok || !health.db) throw Error('Database unavailable');
-              const home = await (await get('/en/')).text();
-              if (!home.includes('class="mag-card"')) throw Error('No catalogue cards');
-              console.log('Database and catalogue OK');
-              break;
-            } catch (error) {
-              if (attempt === 3) throw error;
-              await wait(15000);
+          // Independently test origin readiness and what a visitor can reach.
+          const checks = await Promise.allSettled([
+            check(origin + '/health?catalogue=1', async r => {
+              const health = await r.json();
+              if (!health.ok || !health.db || !health.catalogue) throw Error('Database or catalogue unavailable');
+            }),
+            check(site + '/en/', async r => {
+              if (!(await r.text()).includes('class="mag-card"')) throw Error('No catalogue cards');
+            })
+          ]);
+          for (const result of checks) {
+            if (result.status === 'rejected') {
+              console.error(result.reason.message);
+              process.exitCode = 1;
             }
           }
           NODE

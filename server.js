@@ -1,6 +1,6 @@
 import { samplePages } from './src/designs.js';
 import 'express-async-errors';
-import './src/db.js';
+import { catalogue } from './src/db.js';
 import { mountPreview } from './src/preview.js';
 import express from 'express';
 import { basePolicy, pagePolicy, protectMedia } from './src/security.js';
@@ -99,6 +99,10 @@ app.use(pagePolicy);
 app.get('/health', async (req, res) => {
   res.set('Cache-Control', 'no-store');
   try {
+    if (req.query.catalogue === '1') {
+      const available = (await catalogue()).length > 0;
+      return res.status(available ? 200 : 503).json({ ok: available, db: true, catalogue: available });
+    }
     await one('SELECT 1 AS ok');
     res.json({ ok: true, db: true, uptime: Math.round(process.uptime()) });
   } catch {

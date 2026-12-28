@@ -1,5 +1,4 @@
 <%
-  const isSoon = d && d.status === 'soon';
   const initPkg = selectedPlan;
   const occInit = d.occ;
   const pageTitle = d.name + ' — ' + t('order.title');
@@ -13,7 +12,6 @@
 <div class="ord-wrap" id="orderApp"
   data-design="<%= d.slug %>"
   data-design-name="<%= d.name %>"
-  data-soon="<%= isSoon ? '1' : '0' %>"
   data-lang="<%= lang %>"
   data-currency="<%= config.currency.symbol %>"
   data-wa-base="https://wa.me/<%= config.whatsapp %>"
@@ -32,10 +30,6 @@
       <span class="ord-step-pill" data-step-pill="2"><b>2</b><%= t('order.step2') %></span>
       <span class="ord-step-pill" data-step-pill="3"><b>3</b><%= t('order.step3') %></span>
     </div>
-
-    <% if (isSoon) { %>
-      <div class="soon-banner"><span class="pulse"></span><%= t('order.soonNotice') %></div>
-    <% } %>
 
     <% if (d) { %>
       <div class="ord-design-bar">

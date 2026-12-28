@@ -8,7 +8,8 @@ import { rmSync, mkdtempSync } from 'node:fs';
 import { unlink } from 'node:fs/promises';
 import { config } from '../config.js';
 import { translator } from '../i18n/index.js';
-import { catalogue, findDesign, getOrder, newOrderCode, token, cleanSlug } from '../db.js';
+import { catalogue, findDesign, getOrder, newOrderCode, token, cleanSlug, safeJson } from '../db.js';
+import { evaluateRetention, optionalDate, todayIst } from '../retention.js';
 import { isZip, extractSite, saveSingleHtml } from '../zip.js';
 import { orderTotal } from '../whatsapp.js';
 import { adminCsrf, adminOnly, adminSession, csrfForSession, editKey, endAdmin, repliesKey, sameOriginOk, startAdmin } from '../auth.js';
@@ -39,7 +40,21 @@ export function mountAdmin(app) {
 
   app.get('/admin', adminOnly, async (req, res) => {
     const status = VALID_STATUSES.includes(req.query.status || '') ? req.query.status : '';
-    const orders = await all(`SELECT o.*, (SELECT COUNT(*) FROM rsvps r WHERE r.order_code=o.code) AS replies FROM orders o ${status ? 'WHERE status=$1' : ''} ORDER BY id DESC LIMIT 300`, ...(status ? [status] : []));
+    const selected = typeof req.query.order === 'string' ? req.query.order.slice(0, 120) : '';
+    const where = selected ? 'WHERE o.code=$1' : status ? 'WHERE o.status=$1' : '';
+    const orders = await all(`SELECT o.*, (SELECT COUNT(*) FROM rsvps r WHERE r.order_code=o.code) AS replies
+      FROM orders o ${where} ORDER BY id DESC LIMIT 300`, ...(where ? [selected || status] : []));
+
+    // Scan independent of the visible list. Discard each batch's details after evaluation.
+    const now = Date.now();
+    const retention = evaluateRetention([], { now });
+    let before = null;
+    do {
+      const rows = await all(`SELECT id, code, status, published, event_date, created_at, approved_at, paid_at, details
+        FROM orders WHERE ($1::integer IS NULL OR id < $1) ORDER BY id DESC LIMIT 500`, before);
+      evaluateRetention(rows, { now, report: retention });
+      before = rows.length === 500 ? rows.at(-1).id : null;
+    } while (before !== null);
     const counts = Object.fromEntries((await all(`SELECT status, COUNT(*) n FROM orders GROUP BY status`)).map((r) => [r.status, r.n]));
     const leads = await all(`SELECT kind, design, COUNT(*) n, MAX(created_at) last FROM leads GROUP BY kind, design ORDER BY last DESC LIMIT 50`);
     let dbBytes = 0;
@@ -54,7 +69,7 @@ export function mountAdmin(app) {
     };
     const designs = await catalogue({ includeHidden: true });
     res.render('admin/index', {
-      t: translator('en'), orders, counts, status, leads, stats,
+      t: translator('en'), orders, counts, status, leads, stats, retention, safeJson, selected, today: todayIst(),
       designs, editKey, repliesKey, base: baseUrl(req), findDesign: slug => designs.find(d=>d.slug===slug),
       notice: req.query.saved ? String(req.query.saved).slice(0, 140) : '',
       error: req.query.error ? String(req.query.error).slice(0, 200) : '',
@@ -116,7 +131,8 @@ export function mountAdmin(app) {
       return res.redirect('/admin?error=' + encodeURIComponent(`The custom link "${customSlug}" is already in use. Choose another name.`));
     }
     const nameB = clip(b.nameB, 60);
-    const eventDate = clip(b.date, 10);
+    if (!optionalDate(b.date)) return res.redirect('/admin?error=Invalid%20event%20date');
+    const eventDate = b.date || '';
     const whatsapp = clip(b.whatsapp, 30);
     const rsvp = pkg === 'custom' ? 1 : (b.enable_rsvp ? 1 : Number(config.packages[pkg].rsvp));
     const total = orderTotal(pkg);
@@ -220,7 +236,20 @@ export function mountAdmin(app) {
     }
     const approval = ['new', 'awaiting_approval', 'cancelled'].includes(status) ? null
       : o.approved_at || (b.final_approval ? new Date().toISOString() : null);
-    await query(`UPDATE orders SET approved_at=$1, status=$2, opening_ready=$3, admin_note=$4, paid_at=CASE WHEN $5::text IN ('paid','in_progress','delivered') AND paid_at IS NULL THEN to_char(now() AT TIME ZONE 'UTC','YYYY-MM-DD HH24:MI:SS') ELSE paid_at END, updated_at=to_char(now() AT TIME ZONE 'UTC','YYYY-MM-DD HH24:MI:SS') WHERE code=$6`, approval, status, b.opening_ready ? 1 : 0, clip(b.admin_note, 2000), status, o.code);
+    const patch = {};
+    for (const [field, key] of Object.entries({
+      retain_until: 'retainUntil', open_until: 'openUntil', last_contact: 'lastContact',
+    })) {
+      if (!(field in b)) continue;
+      const date = b[field];
+      if (!optionalDate(date) || (field === 'last_contact' && date > todayIst())) {
+        return res.redirect(`/admin${back}${sep}error=` + encodeURIComponent(
+          `Order ${o.code}: Use a valid date. Last contact cannot be in the future.`));
+      }
+      patch[key] = date;
+    }
+    // Merge only these keys into the current row so a concurrent client edit survives.
+    await query(`UPDATE orders SET approved_at=$1, status=$2, opening_ready=$3, admin_note=$4, details=(COALESCE(NULLIF(BTRIM(details), ''), '{}')::jsonb || $5::jsonb)::text, paid_at=CASE WHEN $6::text IN ('paid','in_progress','delivered') AND paid_at IS NULL THEN to_char(now() AT TIME ZONE 'UTC','YYYY-MM-DD HH24:MI:SS') ELSE paid_at END, updated_at=to_char(now() AT TIME ZONE 'UTC','YYYY-MM-DD HH24:MI:SS') WHERE code=$7`, approval, status, b.opening_ready ? 1 : 0, clip(b.admin_note, 2000), JSON.stringify(patch), status, o.code);
     res.redirect(`/admin${back}${sep}saved=` + encodeURIComponent(`Order ${o.code} updated (${status}).`));
   });
 
@@ -235,14 +264,13 @@ export function mountAdmin(app) {
 
   // Catalogue manager
   app.post('/admin/designs/:slug', adminOnly, adminCsrf, async (req, res) => {
-    const s = ['soon', 'live', 'hidden'].includes(req.body.status) ? req.body.status : 'soon';
+    const s = req.body.status === 'live' ? 'live' : 'hidden';
     await query(`UPDATE design_state SET status=$1, position=$2, is_new=$3 WHERE slug=$4`, s, parseInt(req.body.position, 10) || 0, req.body.is_new ? 1 : 0, req.params.slug);
-    res.redirect('/admin?saved=' + encodeURIComponent(`Design "${req.params.slug}" updated.`) + '#designs');
+    res.redirect('/admin?saved=' + encodeURIComponent(`Design "${req.params.slug}" updated (${s}).`) + '#designs');
   });
 
   app.post('/admin/designs-bulk', adminOnly, adminCsrf, async (req, res) => {
-    const s = ['soon', 'live'].includes(req.body.status) ? req.body.status : 'soon';
-    await query(`UPDATE design_state SET status=$1 WHERE status != 'hidden'`, s);
-    res.redirect('/admin?saved=' + encodeURIComponent(`All visible designs set to ${s}.`) + '#designs');
+    await query(`UPDATE design_state SET status='live' WHERE status != 'hidden'`);
+    res.redirect('/admin?saved=' + encodeURIComponent('All non-hidden designs set to live.') + '#designs');
   });
 }

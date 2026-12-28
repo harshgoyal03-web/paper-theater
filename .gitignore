@@ -20,6 +20,7 @@ data/
 *.tar.gz
 *.tgz
 /backups/
+/docs/
 /uploads/
 /tmp/
 /coverage/

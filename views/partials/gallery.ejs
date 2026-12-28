@@ -22,7 +22,7 @@
     <% } %>
     <p class="results" role="status"></p>
     <div class="mag" id="mag">
-      <% designs.forEach((d, i) => { %><%- include('card', { d, i }) %><% }) %>
+      <% designs.forEach((d, i) => { %><%- include('card', { d, i, lazyPoster: page === 'home' || i >= 4 }) %><% }) %>
     </div>
   
   </div>

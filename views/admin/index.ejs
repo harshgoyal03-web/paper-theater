@@ -62,12 +62,31 @@
       <a class="adm-btn" href="/admin/export/leads.csv">Download WhatsApp Leads (CSV) ↓</a>
       <a class="adm-btn wine" href="/admin/export/backup.db">Download Full Backup (.db) ↓</a>
     </div>
+    <details class="ord-item" style="padding:14px 16px;margin-bottom:12px">
+      <summary style="cursor:pointer;font-weight:600;font-size:.9rem">Retention policy dry-run preview (read-only — zero automatic closing or deletion)</summary>
+      <div style="margin-top:10px;font-size:.84rem;color:var(--aash);display:grid;gap:6px;line-height:1.55">
+        <p>Reviewing all <%= retention.total %> orders across every status. Select a code to inspect the order. Check client messages before taking any action.</p>
+        <% for (const [title, rows] of [
+          ['Links due to close', retention.closeDue],
+          ['Unconfirmed for 30 days', retention.deleteUnconfirmedDue],
+          ['Closed, 12 months since client contact', retention.deleteRetainedDue],
+          ['Extended', retention.extended],
+          ['Check dates', retention.needsDateReview],
+        ]) { %>
+          <p style="overflow-wrap:anywhere"><b style="color:#fff"><%= title %> (<%= rows.length %>)</b>
+            <% for (const row of rows) { %>
+              <a style="display:inline-block;text-decoration:underline;margin-left:6px;color:inherit" href="/admin?order=<%= encodeURIComponent(row.code) %>#orders"><%= row.code %></a><%= row.until ? ' through ' + row.until : '' %>
+            <% } %>
+          </p>
+        <% } %>
+      </div>
+    </details>
     <details class="ord-item" style="padding:14px 16px">
       <summary style="cursor:pointer;font-weight:600;font-size:.9rem">Quick guide: how to use your data (non-technical)</summary>
       <div style="margin-top:10px;font-size:.86rem;color:var(--aash);display:grid;gap:6px;line-height:1.55">
         <p><b style="color:#fff">1. Orders CSV:</b> Your customer list (names, phone numbers, event date, package, price, status). Use this for follow-ups, repeat festival/anniversary offers, and bookkeeping.</p>
         <p><b style="color:#fff">2. Guest RSVPs CSV:</b> All guest replies across events. Each couple can already download their own event's replies from their private dashboard link.</p>
-        <p><b style="color:#fff">3. WhatsApp Leads CSV:</b> Shows which designs get the most "Notify me" clicks so you know which Coming Soon designs to finish first.</p>
+        <p><b style="color:#fff">3. WhatsApp Leads CSV:</b> Shows which designs and pages generate the most WhatsApp interest.</p>
         <p><b style="color:#fff">4. Full Backup (.db):</b> Save this file privately. It includes orders, access links, replies, leads, catalogue settings and uploaded invitation files. Keep the storefront code and demo designs separately.</p>
         <p><b style="color:#fff">5. Why no customer login page right now?</b> Each paying client gets a private, unguessable link straight on WhatsApp — no passwords to forget or support emails to handle. You can add customer accounts later once order volume grows.</p>
       </div>
@@ -135,12 +154,16 @@
       <% } %>
     </div>
 
+    <% if (selected) { %>
+      <p>Reviewing <%= selected %> · <a href="/admin#orders">Show latest orders</a></p>
+    <% } %>
     <% if (!orders.length) { %>
       <div class="ord-item"><p style="color:var(--aash)">No orders in this view yet.</p></div>
     <% } %>
 
     <div class="ord-list">
       <% for (const o of orders) {
+        const oDetails = safeJson(o.details);
         const dObj = findDesign(o.design);
         const pubSlug = o.custom_slug || o.code;
         const dashUrl = `${base}/${o.lang || 'en'}/manage/${o.code}/access/#k=${editKey(o)}`;
@@ -256,6 +279,22 @@
               <label style="font-size:.82rem;display:inline-flex;align-items:center;gap:6px">
                 <input type="checkbox" name="opening_ready" value="1" <%= o.opening_ready ? 'checked' : '' %>> 3D opening ready
               </label>
+              <fieldset style="flex-basis:100%;min-width:0;border:0;padding:0">
+                <legend style="font-size:.82rem;margin-bottom:8px">Review dates · India time</legend>
+                <div style="display:flex;flex-wrap:wrap;gap:12px">
+                  <% for (const [label, field, value] of [
+                    ['Last client contact', 'last_contact', oDetails.lastContact],
+                    ['Keep link open until', 'open_until', oDetails.openUntil],
+                    ['Keep records until', 'retain_until', oDetails.retainUntil],
+                  ]) { %>
+                    <label style="display:grid;gap:4px;font-size:.8rem;color:var(--aash)">
+                      <%= label %>
+                      <input type="date" name="<%= field %>" class="adm-in" value="<%= value || '' %>" <% if (field === 'last_contact') { %>max="<%= today %>"<% } %>>
+                    </label>
+                  <% } %>
+                </div>
+                <p style="font-size:.78rem;color:var(--aash);margin-top:8px">Record WhatsApp or phone contact here. Client edits and payments count automatically. Extensions only change the review dates. Clear a field to remove its override.</p>
+              </fieldset>
               <input type="text" name="admin_note" class="adm-in" placeholder="Internal note…" value="<%= o.admin_note || '' %>" style="min-width:210px">
               <button type="submit" class="adm-btn wine">Save</button>
             </form>
@@ -275,10 +314,9 @@
     <div class="adm-sec-head">
       <div>
         <h2>Catalogue Manager</h2>
-        <p style="font-size:.86rem;color:var(--aash)">Only <b>Live</b> designs appear in the shop. Coming soon and hidden designs stay off the public catalogue.</p>
+        <p style="font-size:.86rem;color:var(--aash)">Only <b>Live</b> designs appear in the public shop. Set a design to <b>Hidden</b> to take it off the storefront.</p>
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap">
-        <form method="post" action="/admin/designs-bulk"><input type="hidden" name="csrf" value="<%= csrfToken %>"><input type="hidden" name="status" value="soon"><button type="submit" class="adm-btn">Set All Coming Soon</button></form>
         <form method="post" action="/admin/designs-bulk"><input type="hidden" name="csrf" value="<%= csrfToken %>"><input type="hidden" name="status" value="live"><button type="submit" class="adm-btn wine">Set All Live</button></form>
       </div>
     </div>
@@ -311,9 +349,8 @@
                 <form method="post" action="/admin/designs/<%= d.slug %>" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
                   <input type="hidden" name="csrf" value="<%= csrfToken %>">
                   <select name="status" class="adm-in">
-                    <option value="soon" <%= d.status === 'soon' ? 'selected' : '' %>>Coming soon</option>
                     <option value="live" <%= d.status === 'live' ? 'selected' : '' %>>Live</option>
-                    <option value="hidden" <%= d.status === 'hidden' ? 'selected' : '' %>>Hidden</option>
+                    <option value="hidden" <%= d.status !== 'live' ? 'selected' : '' %>>Hidden</option>
                   </select>
                   <input type="number" name="position" class="adm-in" value="<%= d.position %>" style="width:72px">
                   <label style="font-size:.8rem;display:inline-flex;align-items:center;gap:5px"><input type="checkbox" name="is_new" value="1" <%= d.isNew ? 'checked' : '' %>> NEW</label>

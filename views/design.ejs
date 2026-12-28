@@ -5,22 +5,22 @@
     name: d.name,
     mood: moodText,
     occLabel: t('common.' + d.occ),
-    status: d.status,
-    statusLabel: d.status === 'soon' ? t('common.soon') : t('common.template'),
+    status: 'live',
+    statusLabel: t('common.template'),
     priceLabel: money(config.packages[selectedPlan].price),
     detailUrl: u('/designs/' + d.slug + '/'),
-    preview: d.example?.preview, webm:d.example?.webm, demoUrl: d.example.url,
-    ctaUrl: d.status === 'live' ? u('/order/' + d.slug + '/?package=' + selectedPlan) : wa('notify', { design: d.name }),
-    ctaLabel: d.status === 'live' ? t('common.create') : t('common.notify'),
+    preview: d.example?.preview, webm: d.example?.webm, demoUrl: d.example.url,
+    ctaUrl: u('/order/' + d.slug + '/?package=' + selectedPlan),
+    ctaLabel: t('common.create'),
     cover: d.media.cover || '',
     video: d.media.video || '',
     opening: d.example?.opening || d.media.opening || '',
   });
 %>
-<%- include('partials/top', { title: d.name, description: moodText }) %>
+<%- include('partials/top', { title: d.name, description: moodText, preloadImage: d.media.cover }) %>
 
 <section class="pdp-hero">
-  <div class="pdp-media-col reveal">
+  <div class="pdp-media-col">
     <div class="pdp-frame" data-pdp-pane="cover">
       <span class="badge" style="color:white;position:absolute;top:12px;left:12px;z-index:2;border:1px solid var(--line);border-radius:40px;padding:4px 10px;font-size:.6rem;text-transform:uppercase;letter-spacing:.14em;background:#1c1815cc"><%= t('common.animated') %></span>
       <%- include('partials/opening-film',{d,hero:false}) %>
@@ -37,32 +37,20 @@
 
   <div class="pdp-info">
     <a class="back" href="<%= u('/collections/' + d.occ + '/') %>"><span class="arr">←</span> <%= t('common.' + d.occ) %></a>
-    <h1 class="split" data-split><%= d.name %></h1>
-    <div class="pdp-meta-row reveal">
-      <span class="pdp-pill<%= d.status === 'soon' ? ' soon' : '' %>"><%= d.status === 'soon' ? t('common.soon') : t('common.template') %></span>
+    <h1><%= d.name %></h1>
+    <div class="pdp-meta-row">
+      <span class="pdp-pill"><%= t('common.template') %></span>
       <span class="pdp-from"><%= t('common.from') %> <bdi dir="ltr"><%= money(config.packages.opening.price) %></bdi></span>
     </div>
-    <p class="pdp-lede reveal"><%= moodText %>. <%= t('catalogue.lede') %></p>
+    <p class="pdp-lede"><%= moodText %>. <%= t('catalogue.lede') %></p>
     <% if(d.example){ %><a class="btn btn-ghost" href="<%= d.example.url %>">Open full invitation →</a><% } %>
-    <p class="pdp-note reveal"><%= t('common.coverNote') %></p>
+    <p class="pdp-note"><%= t('common.coverNote') %></p>
 
-    <% if (d.status === 'soon') { %>
-      <div class="pdp-soon-card reveal">
-        <strong><%= t('design.soonTitle') %></strong>
-        <p><%= t('design.soonText') %></p>
-      </div>
-    <% } %>
+    <div class="pdp-actions">
+      <a class="btn btn-red" href="<%= u('/order/' + d.slug + '/?package=' + selectedPlan) %>"><%= t('common.create') %></a>
+    </div>
 
-    <div class="pdp-actions reveal">
-      <% if (d.status === 'live') { %>
-        <a class="btn btn-red" href="<%= u('/order/' + d.slug + '/?package=' + selectedPlan) %>"><%= t('common.create') %></a>
-      <% } else { %>
-        <a class="btn btn-red" href="<%= wa('notify', { design: d.name }) %>" target="_blank" rel="noopener" data-lead="notify" data-design="<%= d.slug %>"><%= t('common.notify') %> ↗</a>
-        <a class="btn btn-ghost" href="<%= u('/order/' + d.slug + '/?package=' + selectedPlan) %>"><%= t('common.create') %> →</a>
-      <% } %>
-        </div>
-
-    <ul class="pdp-prices reveal">
+    <ul class="pdp-prices">
       <% for (const line of t('design.priceList').split('|')) { %><li><%= line %></li><% } %>
     </ul>
   </div>
@@ -113,7 +101,7 @@
     </div>
   </div>
   <div class="mag" id="mag">
-    <% related.forEach((r, i) => { %><%- include('partials/card', { d: r, i }) %><% }) %>
+    <% related.forEach((r, i) => { %><%- include('partials/card', { d: r, i, lazyPoster: true }) %><% }) %>
   </div>
 </section>
 <% } %>

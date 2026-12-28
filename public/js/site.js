@@ -242,15 +242,56 @@
     player.sync();
   }
 
+  const hydratePoster = (video) => {
+    if (video.dataset.poster) {
+      video.poster = video.dataset.poster;
+      delete video.dataset.poster;
+    }
+  };
+  const posterObserver = 'IntersectionObserver' in window && new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      if (entry.isIntersecting) {
+        hydratePoster(entry.target);
+        posterObserver.unobserve(entry.target);
+      }
+    }
+  }, { rootMargin: '400px 0px' });
+
   const syncFilms = () => films.forEach(player => player.sync());
   document.addEventListener('visibilitychange', syncFilms);
   window.addEventListener('pageshow', syncFilms);
   const heroFilm = document.getElementById('hero-film');
   if (heroFilm) watchFilm(heroFilm, document.querySelector('[data-play]'));
   document.querySelectorAll('video.dmedia').forEach(video => {
+    if (video.dataset.poster) {
+      if (posterObserver) posterObserver.observe(video);
+      else hydratePoster(video);
+    }
     watchFilm(video, video.closest('.mag-card').querySelector('.film-toggle'));
   });
-  document.querySelectorAll('.pdp-frame video, .opening-preview-media video').forEach(video => watchFilm(video));
+  const startDeferredFilms = () => {
+    document.querySelectorAll('.pdp-frame video').forEach(video => {
+      const poster = video.getAttribute('poster');
+      if (!poster) return watchFilm(video);
+      const img = new Image();
+      let started = false;
+      const go = () => { if (!started) { started = true; requestAnimationFrame(() => watchFilm(video)); } };
+      img.onload = img.onerror = go;
+      img.src = poster;
+      if (img.complete) go();
+      else setTimeout(go, 2500);
+    });
+    document.querySelectorAll('.opening-preview-media video').forEach(video => {
+      const details = video.closest('details');
+      if (details && !details.open) {
+        details.addEventListener('toggle', () => { if (details.open) watchFilm(video); }, { once: true });
+      } else {
+        watchFilm(video);
+      }
+    });
+  };
+  if (document.readyState === 'complete') startDeferredFilms();
+  else window.addEventListener('load', startDeferredFilms, { once: true });
 
   // ── Helper to smoothly auto-scroll an embedded invitation iframe ──
   const scrollPreviewIframe = (iframe) => {

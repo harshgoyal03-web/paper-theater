@@ -6,12 +6,8 @@
   if (!app || !form) return;
 
   const design = app.dataset.design || '';
-  const designName = app.dataset.designName || '';
-  const isSoon = app.dataset.soon === '1';
   const lang = app.dataset.lang || 'en';
   const cur = app.dataset.currency;
-  const waBase = app.dataset.waBase || '';
-  const brand = app.dataset.brand || 'Paper Theater';
   const pkgs = JSON.parse(app.dataset.pkgs || '{}');
   const draftKey = `sealed_draft_${design}`;
   const signatureNote = document.getElementById('signatureNote');
@@ -119,32 +115,6 @@
         : '',
     };
 
-    // If this catalogue design is currently "Coming soon", send a rich reservation request on WhatsApp
-    if (isSoon) {
-      const pkgInfo = pkgs[payload.package] || pkgs.invitation;
-      const total = pkgInfo.price;
-      const names = [payload.nameA, payload.nameB].filter(Boolean).join(' & ');
-      const lines = [
-        `Hello ${brand}! I would like to reserve a Coming Soon design.`,
-        `Design: ${designName}`,
-        `Package: ${pkgInfo.name}`,
-        names ? `Names: ${names}` : '',
-        payload.date ? `Event date: ${payload.date}` : '',
-        payload.colour ? `3D opening colour: ${payload.colour}` : '',
-        payload.brief ? `Notes: ${payload.brief}` : '',
-        `Plan price: ${money(total)}`,
-        'Please confirm the details and share a preview for final approval before payment.',
-      ].filter(Boolean);
-      fetch('/api/leads', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ kind: 'notify', design, page: location.pathname, lang }),
-        keepalive: true,
-      }).catch(() => {});
-      window.open(`${waBase}?text=${encodeURIComponent(lines.join('\n'))}`, '_blank', 'noopener');
-      return;
-    }
-
     if (submitBtn) {
       submitBtn.disabled = true;
       submitBtn.textContent = submitBtn.dataset.sendingLabel || 'Preparing…';
@@ -163,7 +133,6 @@
           errEl.hidden = false;
           errEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
         }
-        if (data.soon && data.wa) window.open(data.wa, '_blank', 'noopener');
         return;
       }
       try { localStorage.removeItem(draftKey); } catch {}

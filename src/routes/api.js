@@ -1,4 +1,5 @@
 import { one, all, query } from '../postgres.js';
+import { optionalDate } from '../retention.js';
 import { config } from '../config.js';
 import { translator, isLang } from '../i18n/index.js';
 import { findDesign, getOrder, newOrderCode, token } from '../db.js';
@@ -41,6 +42,7 @@ export function mountApi(app) {
     if (!nameA || !whatsapp || whatsapp.replace(/\D/g, '').length < 7) {
       return res.status(400).json({ error: t('order.fillRequired') });
     }
+    if (!optionalDate(b.date)) return res.status(400).json({ error: 'Invalid event date' });
     const rsvp = Number(config.packages[pkg].rsvp);
     const total = orderTotal(pkg);
     const code = await newOrderCode(d.slug);
@@ -73,8 +75,11 @@ export function mountApi(app) {
       .map((m) => ({ title: str(m.title, 80), time: str(m.time, 20), details: str(m.details, 200) }))
       .filter((m) => m.title || m.time || m.details);
     const q = b.questionnaire || {};
+    if (![b.date, b.endDate, q.replyBy].every(optionalDate) || (b.endDate && (!b.date || b.endDate < b.date))) {
+      return res.status(400).json({ error: 'Invalid event or reply date' });
+    }
     const details = {
-      ...o.details,
+      clientActivityAt: new Date().toISOString(),
       time: str(b.time, 5), endDate: str(b.endDate, 10), endTime: str(b.endTime, 5),
       venueName: str(b.venueName, 120), venueAddress: str(b.venueAddress, 240),
       mapLink: /^https?:\/\//.test(b.mapLink || '') ? str(b.mapLink, 500) : '',
@@ -88,14 +93,14 @@ export function mountApi(app) {
       music: ['template', 'none', 'custom'].includes(b.music) ? b.music : 'template',
       musicUrl: /^https:\/\//.test(b.musicUrl || '') ? str(b.musicUrl, 500) : '',
     };
-    await query(`UPDATE orders SET name_a=$1, name_b=$2, age=$3, event_date=$4, details=$5, updated_at=to_char(now() AT TIME ZONE 'UTC','YYYY-MM-DD HH24:MI:SS') WHERE code=$6`, str(b.nameA, 60) || o.name_a, str(b.nameB, 60), str(b.age, 4), str(b.date, 10), JSON.stringify(details), o.code);
+    await query(`UPDATE orders SET name_a=$1, name_b=$2, age=$3, event_date=$4, details=(COALESCE(NULLIF(BTRIM(details), ''), '{}')::jsonb || $5::jsonb)::text, updated_at=to_char(now() AT TIME ZONE 'UTC','YYYY-MM-DD HH24:MI:SS') WHERE code=$6`, str(b.nameA, 60) || o.name_a, str(b.nameB, 60), str(b.age, 4), str(b.date, 10), JSON.stringify(details), o.code);
     res.json({ ok: true });
   });
 
   app.post('/api/manage/:code/publish', manageAuth, async (req, res) => {
     const on = req.body?.published ? 1 : 0;
     if (req.order.package === 'opening') return res.status(400).json({ error: 'opening only' });
-    await query(`UPDATE orders SET published=$1, updated_at=to_char(now() AT TIME ZONE 'UTC','YYYY-MM-DD HH24:MI:SS') WHERE code=$2`, on, req.order.code);
+    await query(`UPDATE orders SET published=$1, details=(COALESCE(NULLIF(BTRIM(details), ''), '{}')::jsonb || jsonb_build_object('clientActivityAt', $3::text))::text, updated_at=to_char(now() AT TIME ZONE 'UTC','YYYY-MM-DD HH24:MI:SS') WHERE code=$2`, on, req.order.code, new Date().toISOString());
     res.json({ ok: true, published: !!on });
   });
 

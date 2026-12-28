@@ -2,13 +2,14 @@
   const moodText = t('designs.' + d.slug) !== 'designs.' + d.slug ? t('designs.' + d.slug) : d.mood;
   const detail = u('/designs/'+d.slug+'/?package='+selectedPlan);
   const order = u('/order/'+d.slug+'/?package='+selectedPlan);
+  const deferPoster = typeof lazyPoster !== 'undefined' && lazyPoster;
   const data = JSON.stringify({
     name:d.name,mood:moodText,occLabel:d.occ==='wedding'?'Wedding invitation':'Birthday invitation',
-    status:d.status,statusLabel:d.status==='soon'?t('common.soon'):'Personalised for you',
+    status:'live',statusLabel:'Personalised for you',
     priceLabel:money(config.packages[selectedPlan].price),detailUrl:detail,
     demoUrl:d.example.url, preview:d.example?.preview,
-    ctaUrl:d.status==='live'?order:wa('notify',{design:d.name}),
-    ctaLabel:d.status==='live'?'Choose this design ↗':t('common.notify'),
+    ctaUrl:order,
+    ctaLabel:'Choose this design ↗',
     cover:d.media.cover,video:d.media.video,opening:d.example?.opening || d.media.opening,
     webm:d.example?.webm
   });
@@ -17,7 +18,7 @@
   <button type="button" class="display-case" data-expand-btn aria-label="Preview invitation: <%= d.name %>">
     <% if(d.isNew || d.slug==='ananya-kabir'){ %><span class="featured"><%= d.isNew?t('common.new'):'Studio favourite' %></span><% } %>
     <span class="model-phone" aria-hidden="true">
-      <video class="dmedia" muted loop playsinline preload="none" poster="<%= d.media.cover %>" controlslist="nodownload">
+      <video class="dmedia" muted loop playsinline preload="none" <%- deferPoster ? 'data-poster="' + d.media.cover + '"' : 'poster="' + d.media.cover + '"' %> controlslist="nodownload">
         <source src="/examples/<%= d.slug %>/preview.mp4" type="video/mp4">
         <source src="/examples/<%= d.slug %>/preview.webm" type="video/webm">
       </video>
@@ -34,7 +35,7 @@
     <span class="pr"><%= selectedPlan === 'custom' ? 'Signature' : selectedPlan === 'opening' ? '3D Opening' : 'Website' %> · <%= money(config.packages[selectedPlan].price) %></span>
   </div>
   <p class="mood"><%= moodText %></p>
-  <div class="sub"><span><%= d.occ==='wedding'?'Wedding invitation':'Birthday invitation' %></span><% if(d.status==='soon'){ %><span><%= t('common.soon') %></span><% } %></div>
+  <div class="sub"><span><%= d.occ==='wedding'?'Wedding invitation':'Birthday invitation' %></span></div>
   <% if(d.example){ %><a href="<%= d.example.url %>" style="display:inline-block;padding:10px 0;text-decoration:underline;text-underline-offset:4px">Open full invitation →</a><% } %>
-  <a class="order<%= d.status==='soon' ? ' order-soon' : '' %>" href="<%= d.status==='live'?order:detail %>"><%= d.status==='live' ? 'Choose this design' : 'Preview & notify me' %> <span>↗</span></a>
+  <a class="order" href="<%= order %>">Choose this design <span>↗</span></a>
 </article>

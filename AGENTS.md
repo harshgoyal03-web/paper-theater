@@ -18,6 +18,13 @@ Codex and Antigravity work in **one checkout**. Use `C:\Users\hg870\Projects\pap
 - Work in place. Do not create duplicate projects, dated backup folders, per-editor logs or fresh copies of existing invitations. Use Git for version history. Keep independent database backups private.
 - Keep the live samples in `public/examples/`. Reuse shared assets. Never commit .env files, secrets, uploaded client sites, database exports or throwaway test artifacts.
 
+## Keep the Owner's Manual in sync
+
+- The shared owner's manual lives in `docs/owners-manual.html` and `docs/Paper-Theater-Complete-Owners-Manual.pdf` (never served publicly by Express; must never contain passwords, secrets, or private links).
+- Whenever site routes, services, limits, security, tests, commands, or workflows change, update `docs/owners-manual.html`, re-render `docs/Paper-Theater-Complete-Owners-Manual.pdf` (headless Edge/Chrome), and note the manual update in `README.md` (`## Current handoff`) so both editors stay in sync.
+
+- Check both PDFs whenever the site or its settings change, including contact details, social handles, prices and customer instructions. If any information no longer matches, revise the affected pages before handoff. The interactive owner guide is at `C:/Users/hg870/Documents/Codex/output/pdf/Paper-Theater-Owners-Guide.pdf`. Preserve its links and checklist, check the rendered pages and record the files and pages updated in the same README handoff. Keep both manuals private.
+
 ## Saving and releasing
 
 - Private GitHub `origin` is https://github.com/harshgoyal03-web/paper-theater on `main`. Review the staged diff and run `npm test` before committing. Push reviewed changes when requested. Do not silently include another editor's work.

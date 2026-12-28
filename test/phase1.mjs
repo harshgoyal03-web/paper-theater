@@ -1,5 +1,6 @@
 // Run only against the disposable, database-free app from security.test.mjs.
 import assert from 'node:assert/strict';
+import { statSync } from 'node:fs';
 import { designs } from '../src/designs.js';
 
 export async function traffic(origin) {
@@ -36,6 +37,10 @@ export async function browserTest(origin) {
       await context.route('**/*', route => new URL(route.request().url()).origin === origin ?
         route.continue() : route.abort());
       if (mobile) await context.addInitScript(() => {
+        window.latestPaint = 0;
+        new PerformanceObserver(list => {
+          window.latestPaint = list.getEntries().at(-1).startTime;
+        }).observe({type:'largest-contentful-paint', buffered:true});
         Object.defineProperty(navigator, 'connection', {value:{saveData:true,effectiveType:'3g',downlink:1}});
       });
       const page = await context.newPage();
@@ -65,6 +70,28 @@ export async function browserTest(origin) {
       await playing('#hero-film');
       await page.locator('[data-play]').click();
       assert(await page.locator('#hero-film').evaluate(v => v.paused));
+      if (mobile) {
+        // Lab budget only. No external requests or real production timing claims.
+        for (const design of designs) {
+          const cover = design.media.cover;
+          const bytes = statSync('public' + cover).size;
+          assert(bytes <= 200 * 1024, design.slug + ' cover exceeds 200 KiB');
+          await visit('/en/designs/' + design.slug + '/');
+          await page.waitForFunction(() => window.latestPaint > 0);
+          await page.waitForFunction(path => performance.getEntriesByName(location.origin + path)
+            .some(entry => entry.responseEnd > 0), cover);
+          // Sample after the poster has loaded and the browser has painted it.
+          await page.waitForTimeout(500);
+          const paint = await page.evaluate(() => window.latestPaint);
+          assert(paint <= 2500, design.slug + ' local mobile LCP ' + paint + ' ms exceeds 2500 ms');
+          assert.deepEqual(media, [], design.slug + ' data saver should wait for a tap');
+          console.log(design.slug, 'mobile loopback LCP sample', Math.ceil(paint), 'ms, cover', bytes, 'bytes');
+        }
+      } else {
+        await visit('/en/designs/ananya-kabir/');
+        await playing('.pdp-frame[data-pdp-pane="cover"] video');
+      }
+      await visit('/en/');
       for (const d of designs) {
         const card = page.locator('.mag-card[data-slug="'+d.slug+'"]');
         await card.locator('.display-case').click();

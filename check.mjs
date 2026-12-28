@@ -38,6 +38,7 @@ for (const d of live) {
 let references = 0;
 for (const ext of ['.css', '.html']) inspect('public/examples', ext, file => {
   const source = readFileSync(file, 'utf8');
+  assert(!/onthelist\.run|zareqia/i.test(source), 'Third-party agency credit in ' + file);
   const url = site + '/' + file.replaceAll('\\','/').slice('public/'.length);
   for (const match of source.matchAll(/(?:\b(?:src|poster|href|data-src)=["']|url\(\s*['"]?)([^'"()\s<>?#]+)/gi)) {
     if (!/\.(?:avif|webp|svg|gif|ico|png|jpe?g|css|js|woff2?|ttf|mp4|webm|mp3|m4a|ogg|wav|ics)$/i.test(match[1])) continue;
@@ -102,36 +103,77 @@ function comparePage(local, html, expectedHash = cloudflareHash) {
 }
 
 if(process.argv.includes('--live')) {
-  let cloudflarePages = 0;
-  async function page(path) {
-    const response = await fetch(site+path,{signal:AbortSignal.timeout(20000),redirect:'error'});
-    assert.equal(response.status,200,path);
-    return response.text();
-  }
-  assert.equal(JSON.parse(await page('/health')).db,true);
-  const home = await page('/en/');
-  const sitemap = await page('/sitemap.xml');
-  assert.equal((home.match(/class="mag-card"/g)||[]).length,live.length);
-  assert(!sitemap.includes('/collections/birthday/') && !home.includes('data-f='));
-  for (const d of live) {
-    assert(home.includes('data-slug="'+d.slug+'"'),d.slug);
-    assert(sitemap.includes(site+'/en/designs/'+d.slug+'/'),d.slug);
-    const card = home.split('data-slug="' + d.slug + '"')[1].split('</article>')[0];
-    for (const path of [d.example.url, d.example.preview]) {
-      assert(card.includes(path.replaceAll('&','&amp;')), 'Incorrect catalogue link for ' + d.slug);
-      const html = await page(path);
-      const file = new URL(path, site).pathname;
-      const local = samplePages.get(file.replace(/\/$/, '/index.html')).html;
-      const result = comparePage(local, html);
-      assert(result !== 'different', 'Unexpected live HTML change at ' + path + '. Compare the page and any Cloudflare script with the reviewed version.');
-      if (result === 'cloudflare') cloudflarePages++;
+  // Check videos even when a page check fails. Keep both failures visible.
+  async function checkPages() {
+    let cloudflarePages = 0;
+    async function page(path) {
+      const response = await fetch(site+path,{signal:AbortSignal.timeout(20000),redirect:'error'});
+      assert.equal(response.status,200,path);
+      return response.text();
     }
-    const bare = new URL(d.example.url, site).pathname;
-    const link = await fetch(site + bare, {method:'GET', signal:AbortSignal.timeout(20000), redirect:'manual'});
-    await link.body?.cancel();
-    assert(link.status === 302 && new URL(link.headers.get('location'), site).href === site + d.example.url,
-      'Stale unversioned sample at ' + bare + '. Check its CDN cache.');
-    console.log('Verified invitation, preview and current redirect', d.slug);
+    assert.equal(JSON.parse(await page('/health')).db,true);
+    const home = await page('/en/');
+    const sitemap = await page('/sitemap.xml');
+    assert.equal((home.match(/class="mag-card"/g)||[]).length,live.length);
+    assert(!sitemap.includes('/collections/birthday/') && !home.includes('data-f='));
+    for (const d of live) {
+      assert(home.includes('data-slug="'+d.slug+'"'),d.slug);
+      assert(sitemap.includes(site+'/en/designs/'+d.slug+'/'),d.slug);
+      const card = home.split('data-slug="' + d.slug + '"')[1].split('</article>')[0];
+      for (const path of [d.example.url, d.example.preview]) {
+        assert(card.includes(path.replaceAll('&','&amp;')), 'Incorrect catalogue link for ' + d.slug);
+        const html = await page(path);
+        const file = new URL(path, site).pathname;
+        const local = samplePages.get(file.replace(/\/$/, '/index.html')).html;
+        const result = comparePage(local, html);
+        assert(result !== 'different', 'Unexpected live HTML change at ' + path + '. Compare the page and any Cloudflare script with the reviewed version.');
+        if (result === 'cloudflare') cloudflarePages++;
+      }
+      const bare = new URL(d.example.url, site).pathname;
+      const link = await fetch(site + bare, {method:'GET', signal:AbortSignal.timeout(20000), redirect:'manual'});
+      await link.body?.cancel();
+      assert(link.status === 302 && new URL(link.headers.get('location'), site).href === site + d.example.url,
+        'Stale unversioned sample at ' + bare + '. Check its CDN cache.');
+      console.log('Verified invitation, preview and current redirect', d.slug);
+    }
+    console.log('Verified', live.length * 2, 'pages, including', cloudflarePages, 'with the known Cloudflare script.');
   }
-  console.log('Verified', live.length * 2, 'pages, including', cloudflarePages, 'with the known Cloudflare script.');
+  const pageError = await checkPages().catch(error => error);
+  if (pageError) console.error(pageError);
+  const liveVideos = readdirSync('public/examples', { recursive: true })
+    .filter((f) => /\.(?:mp4|webm)$/i.test(f))
+    .map((f) => '/examples/' + f.replaceAll('\\', '/'))
+    .sort();
+  const failures = [];
+  for (const videoPath of liveVideos) {
+    let cache = 'unknown';
+    try {
+      const res = await fetch(site + videoPath, {
+        headers: { range: 'bytes=0-127', 'sec-fetch-site': 'same-origin', referer: site + '/en/' },
+        signal: AbortSignal.timeout(20000),
+        redirect: 'error',
+      });
+      cache = res.headers.get('cf-cache-status') || cache;
+      if (res.status !== 206) {
+        await res.body?.cancel();
+        throw Error('expected 206, received ' + res.status);
+      }
+      const issues = [];
+      const expected = readFileSync('public' + videoPath);
+      const chunk = Buffer.from(await res.arrayBuffer());
+      if (chunk.byteLength !== 128) issues.push('incorrect range length');
+      else if (!chunk.equals(expected.subarray(0, 128))) issues.push('stale cached bytes');
+      if (res.headers.get('content-range') !== `bytes 0-127/${expected.byteLength}`) issues.push('stale content-range size');
+      if (res.headers.get('cross-origin-resource-policy') !== 'same-origin') issues.push('missing same-origin CORP');
+      if (issues.length) throw Error(issues.join(', '));
+    } catch (err) {
+      failures.push(`${videoPath} [${cache}] ${err.message}`);
+    }
+  }
+  if (failures.length) {
+    console.error(failures.join('\n'));
+    throw Error(`${failures.length} of ${liveVideos.length} video checks failed`);
+  }
+  console.log('Verified', liveVideos.length, 'videos with 206 CORP.');
+  if (pageError) process.exitCode = 1;
 }

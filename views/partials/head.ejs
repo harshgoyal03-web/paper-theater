@@ -26,7 +26,8 @@
 <% for (const l of config.languages) { %><link rel="alternate" hreflang="<%= l %>" href="<%= absUrl(altPath(l)) %>">
 <% } %>
 <link rel="alternate" hreflang="x-default" href="<%= absUrl(altPath(config.defaultLanguage)) %>">
-<link rel="preload" href="/fonts/cormorant-garamond-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<% if (typeof preloadImage === 'string' && preloadImage) { %><link rel="preload" as="image" href="<%= preloadImage %>" fetchpriority="high">
+<% } %><link rel="preload" href="/fonts/cormorant-garamond-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/css/type.css">
 <% if (lang === 'ar') { %><link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet"><% } %>
 <link rel="stylesheet" href="/css/site.css?v=13">

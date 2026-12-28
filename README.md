@@ -6,13 +6,12 @@ This is the shared Node 24, Express, EJS and PostgreSQL project for the producti
 
 ## Current handoff
 
-- **28 Dec 2026 · Codex · Phase 1 release in progress.** Heroku v17 and origin/main remain at Antigravity's ce39c23. No production data, DNS or Cloudflare changes.
-- **Delivery.** src/designs.js and server.js version sample HTML and linked JS/CSS, route old bookmarks to current pages and avoid cached health results. check.mjs recognizes the reviewed Cloudflare insertion and checks bare sample links after deployment.
-- **Mobile and storage.** The catalogue and all five designs defer video on data saver or slow connections. Removed five unused or duplicate files (988,127 bytes) and compacted Git without dropping history. Digital-only catalogue.
-- **Tests passed.** npm test checked 172 references, 82 HTTP requests and a synthetic admin backup restore. npm run test:browser passed in Chrome at 390 and 1440 px. npm run test:traffic passed 192 local requests with a mock database. No production load or Postgres restore test.
-- **Monitoring.** The availability workflow passed one manual live check. Hourly runs await GitHub push and Actions activation.
-- **Next.** Publish Phase 1 and @_papertheater to GitHub and Heroku, including the INSTAGRAM setting. After release, purge stale unversioned demo HTML in Cloudflare and run npm run check:live. The old Crimson, Midnight and Jaipur links previously served stale HTML. Review any new Cloudflare script before changing its fingerprint.
-- **28 Dec 2026 · Codex.** Reviewed Antigravity’s owner manual and made a nine-page interactive guide at `C:/Users/hg870/Documents/Codex/output/pdf/Paper-Theater-Owners-Guide.pdf`. Original preserved. Checked all pages, internal navigation and eight checkboxes. No app edits or deployment.
+- **28 Dec 2026 · Antigravity & Codex · Phase 1.5 published (`Heroku v20`).** Shipped app + hourly availability workflow to GitHub `origin/main` and Heroku `papertheater-studio`. No automatic deletion or production order mutations.
+- **Branding & hard video watermarks.** Removed the `On The List` (`onthelist.run`) credit from `public/examples/vivienne-julian/full/index.html` (founder confirmed commercial rights) and added a regression guard in `check.mjs`. Burned `Paper Theater` / `papertheater.studio` watermarks into all 21 showcase videos (`48.03 → 45.43 MB`), regenerated `film-ruby2.json` and `cover-v5.json` WebCodecs indices, and stored unwatermarked masters privately in gitignored `backups/video-masters/`.
+- **Design page LCP & Coming Soon cleanup.** Preloaded PDP hero cover (`fetchpriority="high"`), removed above-the-fold `.reveal`/`data-split` opacity delay on `views/design.ejs`, deferred PDP/order video load, lazy-loaded below-the-fold card posters (`-43%` Slow-4G LCP), and removed the `/admin` `Set All Coming Soon` footgun and dead `soon` checkout paths.
+- **Retention & monitor.** Shipped advisory-only 500-row batched retention report (`src/retention.js`, `test/retention.mjs`) with separate `openUntil`, `retainUntil`, and `lastContact` controls (`COALESCE` JSONB merge in `src/routes/admin.js` & `src/routes/api.js`), plus `/health?catalogue=1` for the Cloudflare-resilient hourly GitHub Actions monitor (`.github/workflows/availability.yml`).
+- **Verification & manuals.** Passed `npm test` (130 HTTP checks, 172 asset refs, 15 retention lifecycles, 501-order scan, synthetic restore), `npm run test:traffic` (192 reqs), `npm run test:browser` (390/1440 px, 5 mobile LCP budgets), and `npm run check:live` (byte-verified 21 watermarked videos + `206` `same-origin` CORP after Cloudflare refresh). Kept private manuals ignored via `/docs/` in `.gitignore` and synced both PDFs for v20.
+- **Next.** Watch the next scheduled `:17` hourly GitHub Actions run (`Paper Theater availability`) and review optional Cloudflare Zero Trust Access MFA for `/admin` when ready.
 
 ## Working with both editors
 
@@ -43,7 +42,7 @@ Admin sessions expire after eight hours or a web process restart. Move admin ses
 
 Share [the catalogue](https://papertheater.studio/en/#catalog) or copy the current full invitation link from a design. Restart the local app after changing sample HTML, scripts or styles so it regenerates the versioned links. Give changed video and image files new names when replacing them.
 
-- `npm run test:browser` runs mobile data saver and desktop checks in installed Chrome. Set PT_BROWSER to msedge to use Edge. The test blocks external requests.
+- `npm run test:browser` runs mobile data saver and desktop checks in installed Chrome. Set PT_BROWSER to msedge to use Edge. The test blocks external requests and checks every mobile design locally against a 200 KiB cover and 2.5 s LCP budget.
 - `npm run test:traffic` runs a bounded read-only simulation against localhost with a mock database. It does not measure Heroku capacity.
 - `npm test` includes a synthetic admin export and restore across all five tables. Test real Postgres recovery separately in an isolated database.
-- After the availability workflow reaches the default GitHub branch, check Actions and failure notification settings. It checks the database and catalogue hourly with retries. Run `npm run check:live` after deployment to verify the published versions and old link redirects.
+- After the availability workflow reaches the default GitHub branch, check Actions and failure notification settings. The revised hourly job requires the matching Heroku release. It checks the database and catalogue through /health?catalogue=1 and tests the public shop separately. If Cloudflare challenges the runner, verify the public page in a browser. Run `npm run check:live` after deployment to verify the published versions and old link redirects.
