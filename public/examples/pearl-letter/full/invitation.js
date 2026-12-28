@@ -18,7 +18,8 @@ function opening() {
   const embedded = window.self !== window.top && (query.has('preview') || query.has('skip'));
   const showStill = embedded || query.has('open') || ['#rsvp','#letter'].includes(location.hash);
   if (!showStill && !reduced) {
-    film.preload = 'auto';
+    const net = navigator.connection;
+    film.preload = net?.saveData || /2g|3g/.test(net?.effectiveType) ? 'none' : 'auto';
     film.src = 'film.mp4';
   }
   const skip = byId('skip');

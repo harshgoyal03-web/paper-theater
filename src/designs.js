@@ -2,15 +2,27 @@ import { projects } from './studio.js';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 
-// Compute once at startup. A changed page gets a fresh URL without evicting unchanged videos.
+// Build the distinct sample documents at startup, never on a guest request.
+// A local script or stylesheet edit also changes the containing page's URL.
+export const samplePages = new Map();
+const digest = text => createHash('sha256').update(text).digest('hex').slice(0, 12);
+const read = path => readFileSync(new URL('../public' + path, import.meta.url), 'utf8').replaceAll('\r\n', '\n');
+
 function samplePage(path) {
   const page = new URL(path, 'https://papertheater.studio');
-  const file = page.pathname + (page.pathname.endsWith('/') ? 'index.html' : '');
-  const html = readFileSync(new URL('../public' + file, import.meta.url), 'utf8').replaceAll('\r', '');
-  page.searchParams.set('v', createHash('sha256').update(html).digest('hex').slice(0, 12));
+  const file = page.pathname.replace(/\/$/, '/index.html');
+  if (!samplePages.has(file)) {
+    const html = read(file).replace(/(\b(?:src|href)=["'])([^"'?#]+\.(?:js|css))(?:\?v=[\w.-]+)?(?=["'])/gi,
+      (original, attr, ref) => {
+        const asset = new URL(ref, page);
+        if (asset.origin !== page.origin || !asset.pathname.startsWith('/examples/')) return original;
+        return attr + ref + '?v=' + digest(read(asset.pathname));
+      });
+    samplePages.set(file, { html, version: digest(html) });
+  }
+  page.searchParams.set('v', samplePages.get(file).version);
   return page.pathname + page.search;
 }
-
 
 // Themes are shared by catalogue designs and the personalized invitation renderer.
 const themes = {

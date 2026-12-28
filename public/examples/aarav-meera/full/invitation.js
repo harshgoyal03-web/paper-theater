@@ -21,16 +21,8 @@ function ready() {
   loader.style.opacity = "0";
   setTimeout(() => loader.remove(), 420);
 }
-const firstFrame = new Promise((resolve) => {
-  if (movie.readyState >= 2) resolve();
-  else movie.addEventListener("loadeddata", resolve, { once: true });
-});
-Promise.all([
-  firstFrame,
-  one("#cover")
-    .decode()
-    .catch(() => {}),
-]).then(() => {
+// The cover is enough to open the invitation. Fetch the film on tap.
+one("#cover").decode().catch(() => {}).then(() => {
   requestAnimationFrame(() => requestAnimationFrame(ready));
 });
 setTimeout(ready, 4000);
@@ -656,11 +648,13 @@ if (window.self !== window.top && new URLSearchParams(location.search).has('prev
  ready();
  document.documentElement.classList.remove('sealed');
  document.body.classList.add('playing-intro');
- one('#cover').hidden=true;
  movie.onclick=null;
  movie.onkeydown=null;
  movie.removeAttribute('tabindex');
  movie.removeAttribute('role');
- movie.currentTime=8;
+ if (!navigator.connection?.saveData && !/2g|3g/.test(navigator.connection?.effectiveType)) {
+   movie.addEventListener('seeked', () => { one('#cover').hidden = true; }, {once:true});
+   movie.currentTime=8;
+ }
  revealCouple();
 }

@@ -38,7 +38,7 @@
 <% if(page==='home'){ %><a class="concierge" href="#request" aria-label="Message the studio"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M12 3C6 3 2 6.8 2 11.3c0 2.7 1.6 5.1 4 6.6L5 22l5-2.6 2 .1c6 0 10-3.6 10-8.2S18 3 12 3Z"/></svg><span>Message the studio</span></a><% } %>
 <script nonce="<%= nonce %>" defer src="/js/peacock.js?v=23"></script>
 <script nonce="<%= nonce %>">window.SEALED = { lang: '<%= lang %>' };</script>
-<script nonce="<%= nonce %>" src="/js/site.js?v=18" defer></script>
+<script nonce="<%= nonce %>" src="/js/site.js?v=19" defer></script>
 <% if (typeof extraJs !== 'undefined') { for (const s of [].concat(extraJs)) { %><script nonce="<%= nonce %>" src="<%= s %>?v=5" defer></script>
 <% } } %>
 <% if (!privatePage && config.publicUrl === 'https://papertheater.studio') { %><script nonce="<%= nonce %>" defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "f9fa9c6e229c42db9e9a69e8a0f6e23c"}'></script><% } %>

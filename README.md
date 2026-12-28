@@ -6,9 +6,13 @@ This is the shared Node 24, Express, EJS and PostgreSQL project for the producti
 
 ## Current handoff
 
-- **27 Dec 2026 · Codex.** Authorized security release and launch cleanup. Heroku v11 (6824972) is live. The bounded production transaction removed previous records and 13 retired listings. Confirmed zero orders, replies, uploaded files and leads, with five designs remaining. A recovery backup was taken in Heroku.
-- **Verified.** Isolated PostgreSQL uploads, video ranges, RSVP edits and 60 HTTP checks passed. Cloudflare had stale sample HTML on three unversioned paths. Fresh URLs matched all five.
-- **Next.** Publish automatic page versions and verify public links, filters and previews.
+- **28 Dec 2026 · Codex · Phase 1 release in progress.** Heroku v17 and origin/main remain at Antigravity's ce39c23. No production data, DNS or Cloudflare changes.
+- **Delivery.** src/designs.js and server.js version sample HTML and linked JS/CSS, route old bookmarks to current pages and avoid cached health results. check.mjs recognizes the reviewed Cloudflare insertion and checks bare sample links after deployment.
+- **Mobile and storage.** The catalogue and all five designs defer video on data saver or slow connections. Removed five unused or duplicate files (988,127 bytes) and compacted Git without dropping history. Digital-only catalogue.
+- **Tests passed.** npm test checked 172 references, 82 HTTP requests and a synthetic admin backup restore. npm run test:browser passed in Chrome at 390 and 1440 px. npm run test:traffic passed 192 local requests with a mock database. No production load or Postgres restore test.
+- **Monitoring.** The availability workflow passed one manual live check. Hourly runs await GitHub push and Actions activation.
+- **Next.** Publish Phase 1 and @_papertheater to GitHub and Heroku, including the INSTAGRAM setting. After release, purge stale unversioned demo HTML in Cloudflare and run npm run check:live. The old Crimson, Midnight and Jaipur links previously served stale HTML. Review any new Cloudflare script before changing its fingerprint.
+- **28 Dec 2026 · Codex.** Reviewed Antigravity’s owner manual and made a nine-page interactive guide at `C:/Users/hg870/Documents/Codex/output/pdf/Paper-Theater-Owners-Guide.pdf`. Original preserved. Checked all pages, internal navigation and eight checkboxes. No app edits or deployment.
 
 ## Working with both editors
 
@@ -31,18 +35,15 @@ Postgres stores orders, design settings, leads, RSVPs and uploaded client files.
 
 Use **Copy Private Edit Link** only for trusted editors. Use **Copy Replies Link** for read-only access, including CSV. New links open an eight-hour browser session. Keep the original link to reopen it. Legacy query links are retired. An order confirmation stays available for 30 minutes in the ordering browser.
 
-If a private link leaks, choose **Replace Private Links** under **Website, private links & RSVP script**. This invalidates that order’s private sessions and both link types. Share the replacements privately. The public invitation and QR code stay unchanged. Changing SESSION_SECRET invalidates editor links across all orders.
+If a private link leaks, choose **Replace Private Links** under **Website, private links & RSVP script**. This invalidates that order’s private sessions and both link types. Share the replacements privately. The public invitation URL stays unchanged. Changing SESSION_SECRET invalidates editor links across all orders.
 
 Admin sessions expire after eight hours or a web process restart. Move admin sessions and rate limits to shared storage before adding web processes. Uploads accept HTML documents up to 5 MiB each, within the 50 MiB request and 200 MiB expanded ZIP limits. Uploaded pages run in a sandbox. Test designs that rely on browser storage, module scripts, fonts, or repeat RSVP edits before release. Public demo credits and cross-site media restrictions deter casual copying. Guests can still capture visible content.
 
-## Links for cards and QR codes
+## Online catalogue and checks
 
-Use https://papertheater.studio as the permanent domain. Verify each guest page before printing a QR code. Keep management and reply links private.
+Share [the catalogue](https://papertheater.studio/en/#catalog) or copy the current full invitation link from a design. Restart the local app after changing sample HTML, scripts or styles so it regenerates the versioned links. Give changed video and image files new names when replacing them.
 
-| Sample | Destination |
-| --- | --- |
-| Crimson Curtain | https://papertheater.studio/examples/ananya-kabir/full/ |
-| Midnight Encore | https://papertheater.studio/examples/vivienne-julian/full/ |
-| Jaipur Courtyard | https://papertheater.studio/examples/aarav-meera/full/ |
-| Temple of Light | https://papertheater.studio/examples/temple-of-light/full/ |
-| Pearl Letter | https://papertheater.studio/examples/pearl-letter/full/ |
+- `npm run test:browser` runs mobile data saver and desktop checks in installed Chrome. Set PT_BROWSER to msedge to use Edge. The test blocks external requests.
+- `npm run test:traffic` runs a bounded read-only simulation against localhost with a mock database. It does not measure Heroku capacity.
+- `npm test` includes a synthetic admin export and restore across all five tables. Test real Postgres recovery separately in an isolated database.
+- After the availability workflow reaches the default GitHub branch, check Actions and failure notification settings. It checks the database and catalogue hourly with retries. Run `npm run check:live` after deployment to verify the published versions and old link redirects.

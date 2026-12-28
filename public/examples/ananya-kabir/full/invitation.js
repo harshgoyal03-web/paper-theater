@@ -40,22 +40,22 @@ const EVENT={start:'2027-12-12T17:30:00',end:'2027-12-12T23:59:00',title:'Ananya
     playMusic();
   }
   for(const type of ['click','touchend','keydown'])document.addEventListener(type,unlockMusic,{capture:true,passive:true});
-  playMusic();
   /* ===== 0 · заставка ===== */
   var intro=document.getElementById('intro'), film=document.getElementById('film'), meter=document.getElementById('meter'), cv=document.getElementById('anim');
   var micBtn=document.getElementById('mic'), micT=document.getElementById('micT'), opened=false, named=false, blow=0, vidReady=false, mode='', autoOK=null;
   var VID='media/film-ruby2.mp4';
   film.muted=true; film.defaultMuted=true; film.setAttribute('muted',''); // Prefer the native H.264 film. Some embedded browsers only decode VP9.
   const connection=navigator.connection;
-  const conserve=connection && (connection.saveData || /2g/.test(connection.effectiveType));
+  const conserve=connection && (connection.saveData || /2g|3g/.test(connection.effectiveType) || (connection.downlink && connection.downlink < 5));
   const hd='media/dance-hd.mp4';
   const useHD=!conserve && !!film.canPlayType('video/mp4; codecs="avc1.640028"');
+  if(conserve) film.preload='none';
   film.src=useHD?hd:(!film.canPlayType('video/mp4; codecs="avc1.64001f"') &&
-    film.canPlayType('video/webm; codecs="vp9"')) ? 'media/dance.webm' : VID; try{film.load();}catch(e){}
+    film.canPlayType('video/webm; codecs="vp9"')) ? 'media/dance.webm' : VID;
   film.addEventListener('canplaythrough',function(){ if(!vidReady){ vidReady=true; plan(); } });
   /* прогрев: сразу запускаем и останавливаем видео без звука. Так iPhone скачивает его заранее,
      а мы узнаём, разрешит ли телефон запуск без касания (в энергосбережении не разрешает) */
-  try{ var wp=film.play(); if(wp&&wp.then)wp.then(function(){ autoOK=true; if(!opened){ film.pause(); try{film.currentTime=0;}catch(e){} } vidReady=true; plan(); },
+  if(!conserve) try{ var wp=film.play(); if(wp&&wp.then)wp.then(function(){ autoOK=true; if(!opened){ film.pause(); try{film.currentTime=0;}catch(e){} } vidReady=true; plan(); },
     function(e){ if(e&&e.name==='NotAllowedError'){ autoOK=false; prepDecode(); vidReady=true; plan(); } }); }catch(e){}
 
   /* ===== запасной показ для выдоха без касания: ролик раскодирует видеодекодер телефона,
@@ -120,9 +120,9 @@ const EVENT={start:'2027-12-12T17:30:00',end:'2027-12-12T23:59:00',title:'Ananya
   /* Optional breath activation. Only the sound level is used locally. */
   var AC=window.AudioContext||window.webkitAudioContext, actx=null, an=null, stream=null, buf=null, micOn=false, micWait=false, needTap=false, calib=[], floor=.01, last=0, autoT=0;
   var canMic=!!(AC&&navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)&&!still;
-  function plan(){ if(opened||micWait||!vidReady)return; clearTimeout(autoT); autoT=setTimeout(function(){ open(false); },micOn?8000:needTap?6000:3000); }
+  function plan(){ if(conserve||opened||micWait||!vidReady)return; clearTimeout(autoT); autoT=setTimeout(function(){ open(false); },micOn?8000:needTap?6000:3000); }
   function stopMic(){ micOn=false; try{ stream&&stream.getTracks().forEach(function(t){t.stop();}); }catch(e){} try{ actx&&actx.close(); }catch(e){} stream=null; actx=null; }
-  function noMic(){ micWait=false; stopMic(); canMic=false; if(opened)return; listening=false; playMusic(); micBtn.hidden=true; document.getElementById('introBlow').textContent=t('Touch the glitter'); document.getElementById('introOr').textContent=t('and watch it fall away'); plan(); }
+  function noMic(){ micWait=false; stopMic(); canMic=false; if(opened)return; listening=false; micBtn.hidden=true; document.getElementById('introBlow').textContent=t('Touch the glitter'); document.getElementById('introOr').textContent=t('and watch it fall away'); plan(); }
   function begin(){ if(micOn||opened)return; micOn=true; micWait=false; needTap=false; intro.classList.add('is-mic'); document.getElementById('introOr').textContent=t('one gentle breath is enough'); last=performance.now(); requestAnimationFrame(sense); plan(); }
   function startMic(){
     if(micOn||micWait||opened)return;

@@ -127,6 +127,8 @@
 
   // One playback policy across the showroom, catalogue, order and expanded view.
   // A pause chosen by the visitor survives scrolling, tab changes and closing a preview.
+  const network = navigator.connection;
+  const conserve = network?.saveData || /^(slow-2g|2g|3g)$/.test(network?.effectiveType);
   const films = new Map();
   const observer = 'IntersectionObserver' in window && new IntersectionObserver(entries => {
     for (const entry of entries) {
@@ -140,7 +142,7 @@
   function watchFilm(video, button, expanded = false) {
     const card = button?.classList.contains('film-toggle');
     const sources = [...video.querySelectorAll('source')];
-    let wanted = !reduced;
+    let wanted = !reduced && !conserve;
     let generation = 0;
     let timer, retry = false, alternate = false;
     video.defaultMuted = video.muted = true;
@@ -343,6 +345,7 @@
         const videoSrc = data.opening || data.video || '';
         if (videoSrc) {
           const v = document.createElement('video');
+          v.preload = 'none';
           for (const url of [videoSrc,data.webm].filter(Boolean)) {
             const src=document.createElement('source');
             src.src=url;

@@ -1,3 +1,4 @@
+import { samplePages } from './src/designs.js';
 import 'express-async-errors';
 import './src/db.js';
 import { mountPreview } from './src/preview.js';
@@ -70,6 +71,17 @@ app.use(express.urlencoded({ extended: false, limit: '200kb', inflate: false }))
 // Static assets with tuned cache lifetimes
 const publicDir = path.join(__dirname, 'public');
 app.use('/fonts', express.static(path.join(publicDir, 'fonts'), { maxAge: '365d', immutable: true }));
+// Old bookmarks resolve to the same current document as the online catalogue.
+app.get(/^\/examples\/.*(?:\/|\.html)$/, (req, res, next) => {
+  const sample = samplePages.get(req.path.replace(/\/$/, '/index.html'));
+  if (!sample) return next();
+  if (req.query.v !== sample.version) {
+    const query = new URL(req.originalUrl, 'http://localhost').searchParams;
+    query.set('v', sample.version);
+    return res.set('Cache-Control', 'no-store').redirect(302, req.path + '?' + query);
+  }
+  res.set('Cache-Control', 'no-cache').type('html').send(sample.html);
+});
 app.use('/examples', express.static(path.join(publicDir, 'examples'), {
   maxAge: '7d',
   setHeaders(res, file) {
@@ -85,6 +97,7 @@ app.use(pagePolicy);
 
 // Health check
 app.get('/health', async (req, res) => {
+  res.set('Cache-Control', 'no-store');
   try {
     await one('SELECT 1 AS ok');
     res.json({ ok: true, db: true, uptime: Math.round(process.uptime()) });

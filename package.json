@@ -10,6 +10,8 @@
     "dev": "node --no-warnings --watch server.js",
     "handoff": "git status --short --branch && git log -4 --oneline && node -e \"const text=require('node:fs').readFileSync('README.md','utf8'); const note=text.split('## Current handoff')[1]?.split('\\n## ')[0].trim(); if(!note) throw Error('Missing README handoff'); console.log('\\nCurrent handoff\\n'+note)\"",
     "test": "node check.mjs && node --no-warnings security.test.mjs",
+    "test:browser": "node --no-warnings security.test.mjs --browser",
+    "test:traffic": "node --no-warnings security.test.mjs --traffic",
     "check:live": "node check.mjs --live"
   },
   "engines": {
@@ -21,5 +23,8 @@
     "express": "^4.21.2",
     "express-async-errors": "^3.1.1",
     "pg": "^8.23.1"
+  },
+  "devDependencies": {
+    "playwright-core": "1.66.1"
   }
 }

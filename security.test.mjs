@@ -3,10 +3,11 @@ import { registerHooks } from 'node:module';
 import { randomBytes } from 'node:crypto';
 import { once } from 'node:events';
 import assert from 'node:assert/strict';
-import { designs } from './src/designs.js';
+import { designs, samplePages } from './src/designs.js';
 
 delete process.env.DATABASE_URL;
 delete process.env.DYNO;
+delete process.env.INSTAGRAM;
 Object.assign(process.env, {
   NODE_ENV: 'test', PT_MODE: 'production', PUBLIC_URL: 'https://papertheater.studio',
   SESSION_SECRET: randomBytes(32).toString('hex'), ADMIN_PASSWORD: randomBytes(24).toString('hex')
@@ -25,14 +26,15 @@ registerHooks({
     if (url !== pg) return next(url, context);
     return { shortCircuit: true, format: 'module', source: `
       const o = ${JSON.stringify(order)};
-      export const pool = {}, transaction = async () => {throw Error('Unexpected transaction')};
+      export const pool = {};
+      export { transaction } from '${new URL('./test/recovery.mjs',import.meta.url).href}';
       export async function query(sql, code, key) {
         if (sql.startsWith('UPDATE orders SET manage_key')) o.manage_key = code;
         if (sql.startsWith('INSERT INTO orders')) { o.code = code; o.manage_key = key; }
       }
       export async function all(sql) {
         if (sql.includes('SELECT o.*')) return [o];
-        if (sql.includes('FROM design_state')) return ['ananya-kabir','vivienne-julian','aarav-meera','temple-of-light','pearl-letter'].map(slug => ({slug, status:'live'}));
+        if (sql.includes('FROM design_state')) return ${JSON.stringify(designs.map(d => d.slug))}.map(slug => ({slug, status:'live'}));
         if (sql.includes('FROM rsvps WHERE')) return [{guest_name:'A & B <Guest>', attending:'yes'}];
         return [];
       }
@@ -88,8 +90,22 @@ async function page(path, cookie) {
 }
 
 try {
+  if (process.argv.includes('--browser')) await (await import('./test/phase1.mjs')).browserTest(origin);
+  if (process.argv.includes('--traffic')) await (await import('./test/phase1.mjs')).traffic(origin);
+  const { checkRecovery } = await import('./test/recovery.mjs');
+  await checkRecovery((await import('./src/backup.js')).backup);
+  const health = await request('/health', 200);
+  assert.equal(health.headers.get('cache-control'), 'no-store');
+  assert.equal((await health.json()).db, true);
   const storefront = await page('/en/');
-  assert.equal((storefront.match(/class="mag-card"/g) || []).length, 5);
+  const profile = 'https://instagram.com/_papertheater';
+  assert(storefront.includes('"sameAs":["' + profile + '"]'));
+  const contact = await request('/en/contact/', 200);
+  for (const html of [storefront, await contact.text()]) {
+    assert(html.includes('href="' + profile + '"'));
+    assert(html.includes('@_papertheater'));
+  }
+  assert.equal((storefront.match(/class="mag-card"/g) || []).length, designs.length);
   assert(!/data-f=|data-style="Contemporary"|collections\/birthday/.test(storefront));
   await request('/en/collections/birthday/', 404);
   await request('/en/designs/ivory-plume/', 404);
@@ -149,7 +165,23 @@ try {
   for (const {example} of designs.filter(d => d.example)) {
     for (const url of new Set([example.url, example.preview])) {
       const res = await request(url, 200);
-      assert((await res.text()).includes('shared/catalogue.js?v=2'));
+      const address = new URL(url, origin);
+      const html = await res.text();
+      assert.match(html, /shared\/catalogue\.js\?v=[a-f0-9]{12}/);
+      assert.equal(html, samplePages.get(address.pathname.replace(/\/$/, '/index.html')).html);
+      assert.equal(res.headers.get('cache-control'), 'no-cache');
+      for (const version of ['', '&v=old']) {
+        const legacy = new URL(address);
+        legacy.searchParams.delete('v');
+        legacy.searchParams.set('g', 'Test');
+        const stale = await request(legacy.pathname + legacy.search + version, 302);
+        const link = new URL(stale.headers.get('location'), origin);
+        assert.equal(link.searchParams.get('v'), address.searchParams.get('v'));
+        assert.equal(link.searchParams.get('g'), 'Test');
+        assert.equal(link.searchParams.get('preview'), address.searchParams.get('preview'));
+        assert.equal(link.pathname, address.pathname);
+        assert.equal(stale.headers.get('cache-control'), 'no-store');
+      }
     }
     const video = await request(example.opening, 206, {headers:{range:'bytes=0-127'}});
     assert.equal((await video.arrayBuffer()).byteLength, 128);

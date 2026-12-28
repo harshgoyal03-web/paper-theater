@@ -506,15 +506,16 @@ resize();wake();
 // Both renditions are retimed offline. Keep native playback so music plays
 // independently at its original pitch and the browser gets regular timestamps.
 const net=navigator.connection;
-let ultra=!net?.saveData && !(net?.downlink && net.downlink<9) &&
+const limited=net?.saveData || /2g|3g/.test(net?.effectiveType);
+let ultra=!limited && !(net?.downlink && net.downlink<9) &&
   video.clientWidth*devicePixelRatio>1080 &&
   !!video.canPlayType('video/mp4; codecs="avc1.640034"');
-let light=!!(net?.saveData || (net?.downlink && net.downlink<5));
+let light=!!(limited || (net?.downlink && net.downlink<5));
 const path=()=>light?'media/temple-light.mp4':ultra?'media/temple-ultra.mp4':'media/temple-smooth.mp4';
 video.muted=true;
 // The catalogue plays the opening in a separate phone alongside this frame.
 const cataloguePreview=window.self!==window.top && new URLSearchParams(location.search).has('preview');
-if(!reduced && !cataloguePreview)video.src=path();
+if(!reduced && !cataloguePreview && !light)video.src=path();
 const finalPicture=new Image();
 finalPicture.src='media/sanctum.webp';
 function showInvite(skip=true){

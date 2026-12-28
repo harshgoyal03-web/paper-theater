@@ -9,6 +9,8 @@ function playOpening({ root, query, butterflies, reduced, onOpen }) {
   const NAMES_AT = 8.5,
     DANCE_AT = 11.5;
   const dance = query.has("dance");
+  const net = navigator.connection;
+  const waitForTap = !dance && (net?.saveData || /2g|3g/.test(net?.effectiveType));
   const skip = query.has("open") || (reduced && !dance);
   let opened = false,
     named = false,
@@ -134,7 +136,7 @@ function playOpening({ root, query, butterflies, reduced, onOpen }) {
   film.addEventListener("error", finish);
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) stopListening();
-    else if (!finished && !decoder && film.paused && !blocked) play();
+    else if ((!waitForTap || opened) && !finished && !decoder && film.paused && !blocked) play();
   });
   window.addEventListener("pagehide", stopListening);
   if (skip) {
@@ -144,13 +146,14 @@ function playOpening({ root, query, butterflies, reduced, onOpen }) {
   film.muted = true;
   film.defaultPlaybackRate = film.playbackRate = dance ? 1 : 0.75;
   if (dance) {
+    film.preload = "auto";
     root.classList.add("direct");
     dismiss(true);
     names();
     hero.classList.add("is-still", "is-film");
     if (film.readyState >= 1) startDance();
     else film.addEventListener("loadedmetadata", startDance, { once: true });
-  } else {
+  } else if (!waitForTap) {
     autoTimer = setTimeout(enter, 6000);
     play();
   }
@@ -164,7 +167,7 @@ function playOpening({ root, query, butterflies, reduced, onOpen }) {
       return;
     }
     const current = decoder ? decoder.t / 1e6 : film.currentTime;
-    if (document.hidden || Math.abs(previous - current) > 0.01) {
+    if ((waitForTap && !opened) || document.hidden || Math.abs(previous - current) > 0.01) {
       previous = current;
       lastProgress = performance.now();
     } else if (performance.now() - lastProgress > 8500) {

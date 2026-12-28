@@ -18,7 +18,7 @@ export const config = {
     long: 'Paper Theater — Digital Invitation House',
     tagline: 'Invitations that set the stage.',
     monogram: 'PT',
-    instagram: process.env.INSTAGRAM || '_harshgoyal',
+    instagram: process.env.INSTAGRAM || '_papertheater',
     email: process.env.CONTACT_EMAIL || 'hello.papertheater@gmail.com',
     year: new Date().getFullYear(),
   },
