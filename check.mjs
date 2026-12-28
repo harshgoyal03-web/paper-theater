@@ -117,6 +117,9 @@ if(process.argv.includes('--live')) {
     assert.equal((home.match(/class="mag-card"/g)||[]).length,live.length);
     assert(!sitemap.includes('/collections/birthday/') && !home.includes('data-f='));
     for (const d of live) {
+      const checkout = await page('/en/order/' + d.slug + '/?package=invitation');
+      assert(checkout.includes('id="orderForm"') && checkout.includes('name="package" value="invitation" checked'),
+        'Checkout failed for ' + d.slug);
       assert(home.includes('data-slug="'+d.slug+'"'),d.slug);
       assert(sitemap.includes(site+'/en/designs/'+d.slug+'/'),d.slug);
       const card = home.split('data-slug="' + d.slug + '"')[1].split('</article>')[0];

@@ -135,6 +135,19 @@ try {
   }
   assert.equal((storefront.match(/class="mag-card"/g) || []).length, designs.length);
   assert(!/data-f=|data-style="Contemporary"|collections\/birthday/.test(storefront));
+  // Render the actual checkout template. Compiling EJS alone misses undefined locals.
+  const { config } = await import('./src/config.js');
+  for (const d of designs) {
+    for (const lang of config.languages) {
+      for (const pkg of Object.keys(config.packages)) {
+        const url = '/' + lang + '/order/' + d.slug + '/?package=' + pkg;
+        const html = await (await request(url, 200)).text();
+        assert(html.includes('id="orderForm"') && html.includes('data-design="' + d.slug + '"'), url);
+        assert(html.includes('name="package" value="' + pkg + '" checked'), url);
+        assert(html.includes('data-send-label="') && html.includes('id="mobileSubmitBtn"'), url);
+      }
+    }
+  }
   const pdpRes = await request('/en/designs/ananya-kabir/', 200);
   const pdpHtml = await pdpRes.text();
   assert(pdpHtml.includes('rel="preload" as="image" href="/examples/ananya-kabir/media/film-ruby-first.jpg" fetchpriority="high"'));
